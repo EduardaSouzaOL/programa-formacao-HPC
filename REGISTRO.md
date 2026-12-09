@@ -39,6 +39,7 @@ Saída completa em `desafio-openmp/ambiente.txt` e `desafio-mpi/ambiente.txt`.
 | `docker-credential-desktop not found` | Sobra do Docker Desktop em `~/.docker/config.json` | Removidos `credsStore` e `currentContext` (cópia em `config.json.bak`) |
 | Governador voltava para `powersave` | O perfil de energia do Ubuntu (`power-profiles-daemon`) controla o governador | `powerprofilesctl set performance` antes de gravar `scaling_governor` |
 | `./confere.sh: Permissão negada` | Scripts sem bit de execução depois do Windows | `chmod +x *.sh` e commit |
+| `analise.py` quebrava (`TypeError`) num CSV sem linha `serial` | `speedup` não era criado quando nenhuma stack tinha serial | Coluna `speedup` criada vazia antes do laço |
 | `mpirun --version` com erro de arquivo de ajuda | Pacote do Open MPI 5 sem o help file | Versão lida com `ompi_info`; `mpirun -np 2 hostname` funciona |
 
 ## Protocolo de medição
@@ -77,7 +78,8 @@ Medições exploratórias, fora do protocolo de 30 repetições.
 
 | Medição | Resultado | Decisão |
 | --- | --- | --- |
-| `mede_schedule.sh` (8 threads, entrada média, 3 execuções) | `guided` 0,056 s e `dynamic,4096` 0,061 s, contra `static` 0,090 s; `dynamic,1` 17× mais lento | Achado novo em relação ao notebook; a confirmar com 30 repetições na entrada grande |
+| `mede_schedule.sh` (8 threads, entrada média, 3 execuções) | `guided` 0,056 s e `dynamic,4096` 0,061 s, contra `static` 0,090 s; `dynamic,1` 17× mais lento | Não confirmado: ver a linha seguinte |
+| Confirmação do schedule: `static`, `guided`, `dynamic,4096`, 8 threads, entrada grande, 1 aquecimento + 30 (`resultados-sched.csv`) | Medianas 0,227 / 0,223 / 0,223 s; mínimos iguais (0,220 s); IQR/mediana 8,8% / 1,4% / 1,8% | Sem diferença real de tempo; `static` com uma série de execuções lentas (repetições 14 a 19) |
 | `time`, `reduction`, 1 e 8 threads (1 execução cada, sem aquecimento) | Leitura serial de ≈ 0,14 s (sys); user sobe 60% com hyperthreading | Entrou na Análise (Amdahl, CPU contra parede) |
 | Docker lendo o arquivo dentro do contêiner (1 aquecimento + 10) | Mediana 0,229 s; execuções limpas 0,207–0,211 s, ainda ≈ 5% acima do nativo; 4 execuções lentas seguidas (interferência) | Hipótese do stdin descartada: a leitura fica fora do relógio de `make_hist` |
 
@@ -86,10 +88,11 @@ Medições exploratórias, fora do protocolo de 30 repetições.
 | Afirmação | O que aconteceu |
 | --- | --- |
 | Docker mais lento com 8 threads por causa do stdin do `docker run -i` | Errada: o tempo medido é só o de `make_hist`, que começa depois da leitura. O teste confirmou |
+| `guided`/`dynamic` 32% a 38% mais rápidos que `static` com 8 threads | Efeito de execuções curtas na entrada média com 3 repetições; na entrada grande com 30 repetições a diferença foi de 2% |
 | `local` mais rápida que a serial por *aliasing* (notebook) | Não se repetiu no Ubuntu com GCC 15 (1,089 contra 1,085 s) |
 
 ## Questões em aberto
 
 - Por que o Docker fica ≈ 5% mais lento só com 8 threads.
-- `guided`/`dynamic` contra `static` com 8 threads: confirmar com o protocolo oficial.
+- `sched` 12% mais lenta que `reduction` com 8 threads, fazendo a mesma conta.
 - Atomic e ingênua mais rápidas com 8 threads que com 4: testar 4 threads em 2 núcleos (`OMP_PLACES="{0,4},{1,5}"`).

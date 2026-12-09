@@ -30,13 +30,14 @@ tab["cv_%"] = 100 * tab["desvio"] / tab["media"]
 tab["iqr_%"] = 100 * tab["iqr"] / tab["mediana"]
 tab["p"] = tab["procs"] * tab["threads"]
 
+tab["speedup"] = float("nan")
 for stack, s in tab.groupby("stack"):
     serial = s.loc[s["versao"] == "serial", "mediana"]
     if serial.empty:
         print(f"AVISO: stack {stack} não tem linha 'serial'; sem speedup")
         continue
     tab.loc[s.index, "speedup"] = serial.iloc[0] / s["mediana"]
-tab["eficiencia"] = tab.get("speedup") / tab["p"]
+tab["eficiencia"] = tab["speedup"] / tab["p"]
 
 tab = tab.sort_values(chave)
 tab.to_csv("tabela.csv", index=False)

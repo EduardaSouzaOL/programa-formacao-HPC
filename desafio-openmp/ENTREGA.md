@@ -108,7 +108,16 @@ Melhor caso: `reduction` com 8 threads, 0,198 s (≈ 1,26 GiB/s), 5,48× a seria
 
 - `dynamic,1` é 17× mais lento: cada letra vira uma ida ao distribuidor de trabalho, e o custo do OpenMP passa o custo do laço. Mesmo padrão do notebook (15×).
 - `static,1` é 2,8× mais lento: cada thread lê um caractere a cada 8, então as 8 threads percorrem as mesmas linhas de cache e o compilador perde o acesso contíguo.
-- O achado novo: com blocos grandes, `dynamic` e `guided` são **32% a 38% mais rápidos que `static`**. No notebook eles só empatavam. Hipótese: com 8 threads em 4 núcleos, as duas threads de um núcleo dividem as unidades de execução e andam em velocidades diferentes de uma execução para outra; o `static` dá a mesma fatia a todas e espera a mais lenta, enquanto `dynamic` e `guided` deixam a thread mais rápida pegar mais trabalho. Isso também explicaria a dispersão alta das versões com p = 8. Ressalva: são 3 execuções na entrada média, e a confirmação seria medir `guided` contra `static` com 30 repetições na entrada grande.
+- Com blocos grandes, `dynamic` e `guided` pareceram de 32% a 38% mais rápidos que `static` nessa medição exploratória. **A medição pelo protocolo não confirmou.** Entrada grande, 8 threads, 1 aquecimento + 30 repetições (`resultados-sched.csv`):
+
+| `OMP_SCHEDULE` | mediana (s) | mínimo (s) | IQR/mediana |
+| --- | --- | --- | --- |
+| `static` | 0,227 | 0,220 | 8,8% |
+| `guided` | 0,223 | 0,220 | 1,4% |
+| `dynamic,4096` | 0,223 | 0,220 | 1,8% |
+
+  As medianas diferem 2% e os mínimos são iguais: para este laço, de custo uniforme por caractere, o tipo de schedule não importa desde que os blocos sejam grandes. A vantagem aparente vinha de execuções curtas (60 a 90 ms), só 3 repetições e nenhum aquecimento. O que sobra de diferença é a estabilidade: o `static` teve uma série de execuções lentas (repetições 14 a 19, de 0,27 a 0,29 s), e por isso o IQR alto. Isso é coerente com o `static` esperar uma thread atrasada e com o `guided`/`dynamic` redistribuírem o trabalho, mas uma série só não basta para afirmar.
+- A versão `sched` (0,223 s) ficou cerca de 12% mais lenta que a `reduction` (0,198 s), embora faça a mesma redução. Hipótese não testada: com `schedule(runtime)` a divisão do laço só é conhecida em tempo de execução e passa pelo libgomp, enquanto na `reduction` o compilador calcula a divisão estática direto no código. Também pode ser diferença de sessão de medição.
 
 **4. Até quantas threads o speedup cresce?** Cresce até 8. Com 4 threads, uma por núcleo físico, a eficiência é 0,96 na `reduction`: quase ideal. De 4 para 8 threads (hyperthreading), o ganho é de 42% (0,282 → 0,198 s). Hipóteses:
 
