@@ -6,7 +6,7 @@
 #   docker run --rm -v "$PWD":/work -w /work mpi make all versoes
 #   docker run --rm -i -v "$PWD":/work -w /work mpi \
 #       mpirun -np 4 ./mpi-letters-coletivas < entradas/grande.txt
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
