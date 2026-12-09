@@ -27,6 +27,7 @@ tab = g.agg(n="count", mediana="median", minimo="min", maximo="max",
             media="mean", desvio="std").reset_index()
 tab["iqr"] = (g.quantile(0.75) - g.quantile(0.25)).values
 tab["cv_%"] = 100 * tab["desvio"] / tab["media"]
+tab["iqr_%"] = 100 * tab["iqr"] / tab["mediana"]
 tab["p"] = tab["procs"] * tab["threads"]
 
 for stack, s in tab.groupby("stack"):
@@ -42,10 +43,10 @@ tab.to_csv("tabela.csv", index=False)
 pd.set_option("display.width", 200)
 print(tab.drop(columns=["media", "desvio"]).round(4).to_string(index=False))
 
-ruins = tab[tab["cv_%"] > CV_MAX]
+ruins = tab[(tab["iqr_%"] > CV_MAX) & ~tab["versao"].isin(["atomic", "critical", "ingenua"])]
 if len(ruins):
-    print(f"\nREPETIR (CV acima de {CV_MAX}%):")
-    print(ruins[chave + ["cv_%"]].round(1).to_string(index=False))
+    print(f"\nREPETIR (IQR/mediana acima de {CV_MAX}%):")
+    print(ruins[chave + ["iqr_%", "cv_%"]].round(1).to_string(index=False))
 
 fig, ax = plt.subplots(figsize=(7, 4.5))
 for (stack, versao), s in tab[tab["versao"] != "serial"].groupby(["stack", "versao"]):

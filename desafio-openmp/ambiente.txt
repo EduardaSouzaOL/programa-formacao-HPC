@@ -1,10 +1,10 @@
-data: 2026-12-09 12:16
+data: 2026-12-09 12:51
 CPU(s):                                  8
 Model name:                              11th Gen Intel(R) Core(TM) i7-11390H @ 3.40GHz
 Thread(s) per core:                      2
 Core(s) per socket:                      4
 Socket(s):                               1
-CPU(s) scaling MHz:                      57%
+CPU(s) scaling MHz:                      97%
 L1d cache:                               192 KiB (4 instances)
 L1i cache:                               128 KiB (4 instances)
 L2 cache:                                5 MiB (4 instances)
@@ -14,11 +14,11 @@ NUMA node0 CPU(s):                       0-7
 Vulnerability L1tf:                      Not affected
 nucleos fisicos: 4
                total       usada       livre    compart.  buff/cache  disponível
-Mem.:           14Gi       6,6Gi       296Mi       825Mi       8,6Gi       8,2Gi
+Mem.:           14Gi       6,1Gi       1,9Gi       891Mi       7,8Gi       8,7Gi
 Ubuntu 26.04.1 LTS
 7.0.0-42-generic
 gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
                 Open MPI: 5.0.10
 Docker version 29.1.3, build 29.1.3-0ubuntu4.1
-governador: powersave
-turbo desligado (Intel no_turbo): 0
+governador: performance
+turbo desligado (Intel no_turbo): 1
