@@ -114,3 +114,31 @@ Decisões tomadas **antes** de medir:
 | `docker build` sem DNS (`Temporary failure resolving archive.ubuntu.com`) | O host resolve o nome só por IPv6, e a rede padrão do Docker não tem IPv6 | `docker build --network=host -t mpi .` (vale só para a construção; a medição não usa rede) |
 | `mpirun --bind-to core` aborta dentro do contêiner (`prun:proc-aborted-strsignal`) | O seccomp padrão do Docker bloqueia `mbind`/`set_mempolicy` sem a permissão `SYS_NICE`; o binding do Open MPI usa essas chamadas | `docker run --cap-add=SYS_NICE`. Conferido com `--report-bindings` (ranks 0–3 nos núcleos 0–3) e com `seccomp=unconfined` (mesmo comportamento). Sem binding funcionava, mas nativo e Docker deixariam de rodar nas mesmas condições |
 | `ambiente.txt` do MPI gerado às 12:16 com `powersave` e turbo ligado | Gerado antes de configurar a máquina | Refeito às 18:35 com `performance` e `no_turbo = 1` |
+
+### Medições da fase 2
+
+| Arquivo | O que aconteceu |
+| --- | --- |
+| `resultados-v1.csv`, `fases-v1.csv`, `medicao-v1.log` (18:57–19:19) | **Descartada.** Com 2 e 4 processos, tempos saltando entre dois patamares em blocos de repetições seguidas; com 4 processos, `contar` dobrava. Causa: uma aba do Firefox (`Isolated Web Content`) usando meio núcleo, com 25 min de CPU acumulados. Temperatura descartada: o contador de throttling não mudou (21062) e o controle do OpenMP deu 0,299 s |
+| `resultados.csv`, `fases.csv`, `medicao.log` (19:20–19:43) | **Oficial (v2).** Firefox fechado; o script registra os 3 processos que mais usam CPU no início de cada configuração. 16 de 20 configurações com IQR/mediana ≤ 5%; as 4 acima são nativas (`coletivas` p = 2 com 5,3%; as três com p = 4, de 8,4% a 11,0%). 1 de 600 execuções falhou sem mensagem (`arquivo`, nativo, p = 4, rep. 24) |
+
+Nova regra do protocolo: **navegador fechado durante as medições**. Os agentes institucionais (`ds_agent`, `ds_am`, `vls_am`, `glpi-agent`) rodam como root e ficam: são ruído de fundo da máquina, presentes também nas medições do OpenMP.
+
+### Nativo mais lento que o Docker com 4 processos
+
+Na v2, com p = 4, o nativo ficou até 10% mais lento que o Docker (`p2p` 0,394 contra 0,353 s; `coletivas` 0,430 contra 0,390 s), e a diferença está na fase `contar`, que é conta pura. Testes com `coletivas`, p = 4, 30 repetições:
+
+| Hipótese | Resultado | Conclusão |
+| --- | --- | --- |
+| Ordem (nativo sempre primeiro) | Docker, nativo, Docker, nativo: 0,390 / 0,430 / 0,390 / 0,424 s | Não é a ordem |
+| Binding | `--report-bindings` igual nos dois | Não é o binding |
+| Variáveis do contêiner (`HWLOC_COMPONENTS=-gl`, `LC_ALL=C`) no nativo | 0,421 s | Não é o ambiente |
+| Transporte (PML) | Mesmos componentes; os dois escolhem `ob1`; nativo forçado em `ob1`: 0,418 s | Não é o transporte |
+
+Em aberto. Suspeito principal: o agente de segurança (`ds_agent`/`ds_am`), que monitora processos do host. Não testado: desligar o antivírus do PC institucional não é opção. O OpenMP com 4 threads não teve essa penalidade (0,282 contra 0,289 s).
+
+### Questões em aberto da fase 2
+
+- A penalidade do MPI nativo com 4 processos.
+- `--report-bindings` sem `--bind-to core` e mais processos que núcleos: não refeitos com o Open MPI 5 (resultado do notebook mantido na ENTREGA, marcado).
+- `mpi.def` ainda em `ubuntu:24.04`/Open MPI 4.1.6 (não usado nesta medição).
