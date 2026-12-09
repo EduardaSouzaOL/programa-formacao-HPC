@@ -14,7 +14,7 @@ export FASES=${FASES:-fases.csv}
 PROCS=${PROCS:-"1 2 4"}
 MEDE=../comum/mede.sh
 G=entradas/grande.txt
-DOCKER=(docker run --rm -i -u "$(id -u):$(id -g)" -v "$PWD":/work -w /work mpi)
+DOCKER=(docker run --rm -i --cap-add=SYS_NICE -u "$(id -u):$(id -g)" -v "$PWD":/work -w /work mpi)
 MPI=(mpirun --bind-to core)
 NAT=gcc15-ompi5-nativo
 DOC=gcc15-ompi5-docker
@@ -25,6 +25,7 @@ done
 [ -f "$G" ] || { echo "ERRO: falta $G (rode 'make entradas')" >&2; exit 1; }
 
 echo "== serial"
+top -bn1 -o %CPU | sed -n "8,10p"
 STACK=$NAT "$MEDE" serial 1 1 ./letters
 STACK=$DOC "$MEDE" serial 1 1 "${DOCKER[@]}" ./letters
 
@@ -32,6 +33,7 @@ for p in $PROCS; do
     for v in coletivas p2p arquivo; do
         arg=(); [ "$v" = arquivo ] && arg=("$G")
         echo "== $v p=$p"
+        top -bn1 -o %CPU | sed -n "8,10p"   # quem mais usa CPU agora
         STACK=$NAT "$MEDE" "$v" "$p" 1 "${MPI[@]}" -np "$p" "./mpi-letters-$v" "${arg[@]}"
         STACK=$DOC "$MEDE" "$v" "$p" 1 "${DOCKER[@]}" "${MPI[@]}" -np "$p" "./mpi-letters-$v" "${arg[@]}"
     done
