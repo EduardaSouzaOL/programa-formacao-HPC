@@ -6,7 +6,7 @@ uso: python3 comum/analise.py resultados.csv [outro.csv ...]
 Para cada (stack, flags, versao, procs, threads) calcula mediana, mínimo,
 máximo, IQR e CV (coeficiente de variação). O speedup é calculado dentro de
 cada stack, contra a linha "serial" daquela stack. Escreve tabela.csv e
-speedup.png na pasta atual e avisa as configurações com CV acima de 5%.
+speedup.png na pasta atual e avisa as configurações com IQR/mediana acima de 5%.
 """
 import sys
 import pandas as pd
