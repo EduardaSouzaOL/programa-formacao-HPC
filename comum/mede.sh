@@ -13,6 +13,9 @@
 #   FASES=arquivo.csv   grava também as fases do MPI (distribuir ou ler, contar,
 #                       combinar, total) quando o programa as imprime
 #
+# Se uma execução não imprimir o tempo, a saída de erro dela vai para
+# SAIDA-falhas.log (ex.: resultados-falhas.log).
+#
 # Faz 1 execução de aquecimento (descartada) e depois REPS execuções medidas.
 # O tempo vem da saída de erro do programa: "Execution time X s" (serial e OpenMP)
 # ou "... total X" (MPI e híbrido).
@@ -25,7 +28,7 @@ STACK=${STACK:-gcc15-ompi5-nativo}
 FLAGS=${FLAGS:-O2}
 
 if [ $# -lt 4 ]; then
-    sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//' >&2
+    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' >&2
     exit 1
 fi
 versao=$1; procs=$2; threads=$3; shift 3
@@ -36,16 +39,19 @@ if [ ! -f "$ENTRADA" ]; then
 fi
 
 [ -f "$SAIDA" ] || echo "stack,flags,versao,procs,threads,rep,tempo_s" > "$SAIDA"
+echo "  ($STACK $versao procs=$procs threads=$threads: gravando em $SAIDA)" >&2
 
 # aquecimento: carrega o arquivo no cache e deixa a CPU subir a frequência
 OMP_NUM_THREADS=$threads "$@" < "$ENTRADA" > /dev/null 2>&1
 
 for r in $(seq "$REPS"); do
-    linha=$(OMP_NUM_THREADS=$threads "$@" < "$ENTRADA" 2>&1 >/dev/null \
-        | grep -E '(Execution time|total) [0-9.]+' | tail -1)
+    err=$(OMP_NUM_THREADS=$threads "$@" < "$ENTRADA" 2>&1 >/dev/null); rc=$?
+    linha=$(echo "$err" | grep -E '(Execution time|total) [0-9.]+' | tail -1)
     t=$(echo "$linha" | sed -nE 's/.*(Execution time|total) ([0-9.]+).*/\2/p')
     if [ -z "$t" ]; then
-        echo "FALHOU: $versao procs=$procs threads=$threads rep=$r" >&2
+        echo "FALHOU: $versao procs=$procs threads=$threads rep=$r (código $rc; detalhes em ${SAIDA%.csv}-falhas.log)" >&2
+        { echo "== $(date '+%F %T') $STACK $versao procs=$procs threads=$threads rep=$r código=$rc"
+          echo "$err"; } >> "${SAIDA%.csv}-falhas.log"
         continue
     fi
     echo "$STACK,$FLAGS,$versao,$procs,$threads,$r,$t" >> "$SAIDA"

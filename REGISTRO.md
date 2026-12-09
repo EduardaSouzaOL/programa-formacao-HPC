@@ -142,3 +142,22 @@ Em aberto. Suspeito principal: o agente de segurança (`ds_agent`/`ds_am`), que 
 - A penalidade do MPI nativo com 4 processos.
 - `--report-bindings` sem `--bind-to core` e mais processos que núcleos: não refeitos com o Open MPI 5 (resultado do notebook mantido na ENTREGA, marcado).
 - `mpi.def` ainda em `ubuntu:24.04`/Open MPI 4.1.6 (não usado nesta medição).
+
+## Fase 3: híbrido MPI+OpenMP (09/12/2026, noite)
+
+| Decisão | Motivo |
+| --- | --- |
+| Código a partir da `mpi-letters-arquivo.c` + `reduction` do OpenMP em `make_hist()` | As duas melhores versões das fases anteriores |
+| `MPI_Init_thread` com `MPI_THREAD_FUNNELED`, conferido | Só a thread principal chama MPI |
+| Linha de tempos com `(ranks R, threads T)`; `confere.sh` checa a configuração | Garante que `OMP_NUM_THREADS` chegou aos ranks (com `mpirun -x`) |
+| Configurações 1×4, 2×2, 4×1 (um por núcleo) e 1×8, 2×4, 4×2, 8×1 (hyperthreading) | Fecha também a pergunta 5 do MPI (mais processos que núcleos) |
+| Afinidade com `--map-by slot:PE=n --bind-to core` + `OMP_PLACES`; conferida com `CHECA=1` | Ranks em núcleos separados, threads em CPUs diferentes, no nativo e no Docker |
+| `Makefile` com `.RECIPEPREFIX = >` | Colar pelo chat troca TAB por espaços |
+| Mesmo protocolo (30 repetições, nativo e Docker alternados, navegador fechado) | Comparável com as fases 1 e 2 |
+
+| Incidente | Causa | Solução |
+| --- | --- | --- |
+| `resultados.csv` não apareceu depois da medição | `SAIDA=/tmp/pml.csv` ainda exportado no terminal (teste do PML) | Linhas recuperadas de `/tmp/pml.csv` filtrando `gcc15-ompi5-*` e `serial`/`hibrido` (480 linhas = cabeçalho + 479). O `mede.sh` agora avisa onde está gravando |
+| 1 execução nativa sem tempo (1×4, rep. 23) | Desconhecida (segunda da noite, as duas nativas) | O `mede.sh` agora guarda a saída de erro em `SAIDA-falhas.log` |
+
+Resultado: com 4 núcleos, 4×1 (0,327 s no Docker) > 2×2 (0,340) > 1×4 (0,391); a diferença é a leitura serial dentro de cada rank. Melhor da noite: 2×4 no Docker, 0,261 s (S = 4,03, IQR 4%). No 1×4 (um processo só) o nativo empata com o Docker em `contar`; com 2 ou mais processos o nativo fica mais lento, o mesmo padrão do MPI.
