@@ -79,7 +79,7 @@ Medições exploratórias, fora do protocolo de 30 repetições.
 | Medição | Resultado | Decisão |
 | --- | --- | --- |
 | `mede_schedule.sh` (8 threads, entrada média, 3 execuções) | `guided` 0,056 s e `dynamic,4096` 0,061 s, contra `static` 0,090 s; `dynamic,1` 17× mais lento | Não confirmado: ver a linha seguinte |
-| Confirmação do schedule: `static`, `guided`, `dynamic,4096`, 8 threads, entrada grande, 1 aquecimento + 30 (`resultados-sched.csv`) | Medianas 0,227 / 0,223 / 0,223 s; mínimos iguais (0,220 s); IQR/mediana 8,8% / 1,4% / 1,8% | Sem diferença real de tempo; `static` com uma série de execuções lentas (repetições 14 a 19) |
+| Confirmação do schedule: `static`, `guided`, `dynamic,4096`, 8 threads, entrada grande, 1 aquecimento + 30 (`resultados-sched.csv`) | Medianas 0,227 / 0,223 / 0,223 s; mínimos iguais (0,220 s); IQR/mediana 7,4% / 1,2% / 1,7% | Sem diferença real de tempo; `static` com uma série de execuções lentas (repetições 14 a 19) |
 | `time`, `reduction`, 1 e 8 threads (1 execução cada, sem aquecimento) | Leitura serial de ≈ 0,14 s (sys); user sobe 60% com hyperthreading | Entrou na Análise (Amdahl, CPU contra parede) |
 | Docker lendo o arquivo dentro do contêiner (1 aquecimento + 10) | Mediana 0,229 s; execuções limpas 0,207–0,211 s, ainda ≈ 5% acima do nativo; 4 execuções lentas seguidas (interferência) | Hipótese do stdin descartada: a leitura fica fora do relógio de `make_hist` |
 

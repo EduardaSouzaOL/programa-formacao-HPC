@@ -112,9 +112,9 @@ Melhor caso: `reduction` com 8 threads, 0,198 s (≈ 1,26 GiB/s), 5,48× a seria
 
 | `OMP_SCHEDULE` | mediana (s) | mínimo (s) | IQR/mediana |
 | --- | --- | --- | --- |
-| `static` | 0,227 | 0,220 | 8,8% |
-| `guided` | 0,223 | 0,220 | 1,4% |
-| `dynamic,4096` | 0,223 | 0,220 | 1,8% |
+| `static` | 0,227 | 0,220 | 7,4% |
+| `guided` | 0,223 | 0,220 | 1,2% |
+| `dynamic,4096` | 0,223 | 0,220 | 1,7% |
 
   As medianas diferem 2% e os mínimos são iguais: para este laço, de custo uniforme por caractere, o tipo de schedule não importa desde que os blocos sejam grandes. A vantagem aparente vinha de execuções curtas (60 a 90 ms), só 3 repetições e nenhum aquecimento. O que sobra de diferença é a estabilidade: o `static` teve uma série de execuções lentas (repetições 14 a 19, de 0,27 a 0,29 s), e por isso o IQR alto. Isso é coerente com o `static` esperar uma thread atrasada e com o `guided`/`dynamic` redistribuírem o trabalho, mas uma série só não basta para afirmar.
 - A versão `sched` (0,223 s) ficou cerca de 12% mais lenta que a `reduction` (0,198 s), embora faça a mesma redução. Hipótese não testada: com `schedule(runtime)` a divisão do laço só é conhecida em tempo de execução e passa pelo libgomp, enquanto na `reduction` o compilador calcula a divisão estática direto no código. Também pode ser diferença de sessão de medição.
