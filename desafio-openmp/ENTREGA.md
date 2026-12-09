@@ -92,7 +92,23 @@ Melhor caso: `reduction` com 8 threads, 0,198 s (≈ 1,26 GiB/s), 5,48× a seria
 
 **2. critical e atomic: e o tempo?** As duas corrigem o resultado, mas já com 1 thread são 2,8× (atomic, 3,08 s) e 3,6× (critical, 3,89 s) mais lentas que a serial: cada letra paga uma instrução atômica ou uma entrada na zona crítica. Com mais threads, a disputa domina: 29 a 36 s com 4 e 8 threads, cerca de 30× mais lentas que a serial. A atomic com 8 threads (10,7 s) foi mais rápida que com 4 (34,4 s), pela mesma hipótese do L1 compartilhado da pergunta 1. Teste possível: 4 threads em 2 núcleos (`OMP_PLACES="{0,4},{1,5}"`) contra 4 threads em 4 núcleos.
 
-**3. schedule.** *A medir de novo no Ubuntu* (`./mede_schedule.sh`). Resultado do notebook, em `resultados-notebook/`: `dynamic,1` cerca de 15× mais lento que `static`, empatando a partir de blocos de 4096.
+**3. schedule.** `./mede_schedule.sh`, versão `sched`, 8 threads, entrada média, mediana de 3 execuções (medição exploratória, fora do protocolo de 30 repetições):
+
+| `OMP_SCHEDULE` | tempo (s) | razão sobre `static` |
+| --- | --- | --- |
+| `static` | 0,0897 | 1,00 |
+| `static,1` | 0,2532 | 2,82 |
+| `static,4096` | 0,0836 | 0,93 |
+| `dynamic,1` | 1,5550 | 17,3 |
+| `dynamic,64` | 0,0694 | 0,77 |
+| `dynamic,4096` | 0,0611 | 0,68 |
+| `dynamic,65536` | 0,0603 | 0,67 |
+| `guided` | **0,0556** | **0,62** |
+| `guided,64` | 0,0564 | 0,63 |
+
+- `dynamic,1` é 17× mais lento: cada letra vira uma ida ao distribuidor de trabalho, e o custo do OpenMP passa o custo do laço. Mesmo padrão do notebook (15×).
+- `static,1` é 2,8× mais lento: cada thread lê um caractere a cada 8, então as 8 threads percorrem as mesmas linhas de cache e o compilador perde o acesso contíguo.
+- O achado novo: com blocos grandes, `dynamic` e `guided` são **32% a 38% mais rápidos que `static`**. No notebook eles só empatavam. Hipótese: com 8 threads em 4 núcleos, as duas threads de um núcleo dividem as unidades de execução e andam em velocidades diferentes de uma execução para outra; o `static` dá a mesma fatia a todas e espera a mais lenta, enquanto `dynamic` e `guided` deixam a thread mais rápida pegar mais trabalho. Isso também explicaria a dispersão alta das versões com p = 8. Ressalva: são 3 execuções na entrada média, e a confirmação seria medir `guided` contra `static` com 30 repetições na entrada grande.
 
 **4. Até quantas threads o speedup cresce?** Cresce até 8. Com 4 threads, uma por núcleo físico, a eficiência é 0,96 na `reduction`: quase ideal. De 4 para 8 threads (hyperthreading), o ganho é de 42% (0,282 → 0,198 s). Hipóteses:
 
@@ -106,7 +122,16 @@ Melhor caso: `reduction` com 8 threads, 0,198 s (≈ 1,26 GiB/s), 5,48× a seria
 
 **6. Tipos de núcleo.** O i7-11390H tem 4 núcleos iguais (sem P/E-cores); o efeito não aparece aqui.
 
-**CPU contra parede.** *A medir* (`time` com 1 e 8 threads).
+**CPU contra parede.** `time` sobre `omp-letters-reduction`, entrada grande, uma execução de cada:
+
+| threads | `make_hist` (s) | real (s) | user (s) | sys (s) |
+| --- | --- | --- | --- | --- |
+| 1 | 1,104 | 1,238 | 1,101 | 0,135 |
+| 8 | 0,282 | 0,425 | 1,758 | 0,141 |
+
+- **Parte serial.** Nos dois casos, real − `make_hist` ≈ 0,14 s ≈ sys: é a leitura dos 256 MiB, feita por uma thread só e fora da medição de `make_hist`. Ela não acelera, então o programa inteiro acelera menos que o laço: com a mediana de 8 threads (0,198 s), o laço vai 5,5× mais rápido, mas o programa todo só 1,238 / (0,198 + 0,14) ≈ 3,7×. É a lei de Amdahl com fração serial de cerca de 11%.
+- **CPU maior que a parede.** Com 1 thread, user ≈ `make_hist`. Com 8, user (1,76 s) é 6,2× a parede do laço: as 8 threads estão rodando ao mesmo tempo. Mas user cresceu 60% (1,10 → 1,76 s) para o mesmo trabalho, porque com hyperthreading cada thread ocupa uma CPU lógica pelo tempo todo, mesmo andando mais devagar por dividir o núcleo; o libgomp também gasta CPU esperando na barreira final. Por isso tempo de CPU não serve para medir desempenho paralelo; o que vale é a parede.
+- Esta execução de 8 threads (0,282 s, sem aquecimento) ficou acima da mediana oficial (0,198 s), coerente com a dispersão de p = 8. As conclusões acima dependem das razões, não do valor exato.
 
 ## Contêiner contra nativo
 
@@ -121,7 +146,14 @@ Mesmos binários, mediana, entrada grande (razão = Docker / nativo):
 | matriz-pad | 8 | 0,210 | 0,224 | 1,07 |
 | matriz | 8 | 0,368 | 0,364 | 0,99 |
 
-Com 1, 2 e 4 threads, o contêiner não muda o tempo (diferença ≤ 2%): ele é um processo Linux isolado por *namespaces* e *cgroups*, no mesmo kernel e nas mesmas CPUs. Com 8 threads, o Docker ficou de 5% a 12% mais lento nas versões rápidas. Hipótese: a entrada chega pelo stdin do `docker run -i` (256 MiB passando pelo cliente e pelo daemon), e os processos do Docker continuam disputando CPU justamente quando todas as CPUs lógicas estão ocupadas. *A testar*: ler o arquivo dentro do contêiner (`sh -c './omp-letters-reduction < entradas/grande.txt'`).
+Com 1, 2 e 4 threads, o contêiner não muda o tempo (diferença ≤ 2%): ele é um processo Linux isolado por *namespaces* e *cgroups*, no mesmo kernel e nas mesmas CPUs. Com 8 threads, o Docker ficou de 5% a 12% mais lento nas versões rápidas.
+
+Minha primeira hipótese era a entrada chegando pelo stdin do `docker run -i`. Testei lendo o arquivo dentro do contêiner (`-v "$PWD":/w`, `reduction`, 8 threads, 1 aquecimento + 10 execuções): 0,2086, 0,2469, 0,3703, 0,3572, 0,3481, 0,2963, 0,2083, 0,2092, 0,2108 e 0,2065 s, mediana 0,229 s. Duas conclusões:
+
+- A hipótese estava mal pensada desde o início: a leitura acontece antes de o relógio de `make_hist` começar (o `time` acima mostra isso), então o stdin só poderia atrapalhar indiretamente.
+- As execuções limpas (0,207 a 0,211 s) continuam cerca de 5% acima do nativo (0,198 s). Quatro execuções seguidas de 0,30 a 0,37 s indicam interferência externa no meio da série.
+
+A diferença de 5% com 8 threads continua sem causa identificada. Ela aparece só no regime em que todas as CPUs lógicas estão ocupadas, o mesmo regime em que a dispersão passa de 5%, então não dá para separá-la do ruído com estas medições. Com até 4 threads, uma por núcleo físico, que é a configuração recomendada para este programa, o contêiner não custa nada mensurável.
 
 ## Notebook contra Ubuntu
 
