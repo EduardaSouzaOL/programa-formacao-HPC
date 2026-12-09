@@ -161,3 +161,10 @@ Em aberto. Suspeito principal: o agente de segurança (`ds_agent`/`ds_am`), que 
 | 1 execução nativa sem tempo (1×4, rep. 23) | Desconhecida (segunda da noite, as duas nativas) | O `mede.sh` agora guarda a saída de erro em `SAIDA-falhas.log` |
 
 Resultado: com 4 núcleos, 4×1 (0,327 s no Docker) > 2×2 (0,340) > 1×4 (0,391); a diferença é a leitura serial dentro de cada rank. Melhor da noite: 2×4 no Docker, 0,261 s (S = 4,03, IQR 4%). No 1×4 (um processo só) o nativo empata com o Docker em `contar`; com 2 ou mais processos o nativo fica mais lento, o mesmo padrão do MPI.
+
+### Complemento da fase 2: 8 processos
+
+- Por quê: a Q5 do MPI (mais processos que núcleos) ainda estava "não refeita no Ubuntu".
+- Como: `mede_fase2.sh` com PROCS=8 e `--use-hwthread-cpus --map-by hwthread --bind-to hwthread`, 30 repetições, nativo e Docker alternados, navegador fechado. Saídas em `desafio-mpi/resultados-p8.csv` e `fases-p8.csv`. Nenhuma falha.
+- Resultado (mediana total, Docker / nativo): arquivo 0,254 / 0,313 s; p2p 0,410 / 0,556 s; coletivas 0,464 / 0,490 s.
+- Conclusão: a `arquivo` melhora (S 4,15, melhor do MPI) porque não tem distribuição central e o hyperthreading acelera o `contar`. A p2p e a coletivas pioram porque o `distribuir` dobra. O nativo com 8 processos ficou com IQR de 14 a 21%, então a comparação usa o Docker.

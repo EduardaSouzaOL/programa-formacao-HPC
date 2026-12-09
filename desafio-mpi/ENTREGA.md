@@ -132,6 +132,16 @@ acima são todas nativas: `coletivas` com 2 (5,3%) e as três com 4 processos (8
 Uma das 600 execuções medidas falhou sem mensagem (`arquivo`, nativo, p = 4, repetição 24),
 e essa mediana usa 29 valores.
 
+**Complemento: 8 processos** (medido depois, `resultados-p8.csv` e `fases-p8.csv`; 8 processos em 8
+CPUs lógicas com `--use-hwthread-cpus --map-by hwthread --bind-to hwthread`; 30 repetições; nenhuma
+falha). Mediana em segundos:
+
+| versão | Docker: distribuir | contar | combinar | total | IQR | nativo: total | IQR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| coletivas | 0,244 | 0,228 | 0,197 | 0,464 | 19,8% | 0,490 | 14,5% |
+| p2p | 0,208 | 0,208 | 0,000 | 0,410 | 3,7% | 0,556 | 20,8% |
+| arquivo (minha) | 0,026 | 0,228 | 0,029 | **0,254** | 5,7% | 0,313 | 20,0% |
+
 ## Análise
 
 **1. Onde está o tempo? Quando a comunicação domina?** A conta escala perfeitamente:
@@ -155,7 +165,8 @@ p2p, o rank 0 só conta o próprio pedaço depois de mandar todos, então os his
 chegaram quando ele vai recebê-los.
 
 **2. MPI ou OpenMP?** OpenMP, por pouco nesta máquina: `reduction` com 4 threads levou
-0,282 s, contra 0,330 s da melhor versão MPI (`arquivo`) e 0,394 s da p2p. A `contar` do MPI
+0,282 s, contra 0,330 s da melhor versão MPI (`arquivo`) e 0,394 s da p2p. Com 8, 0,198 s
+contra 0,254 s (`arquivo`, Docker). A `contar` do MPI
 com 4 processos (0,27 s no Docker) é igual ao `make_hist()` inteiro do OpenMP com 4 threads.
 A diferença é mover o texto: as threads leem o mesmo `text` na memória, e os processos
 precisam receber uma cópia ou ler o arquivo. No notebook a diferença era quase 2×, porque lá
@@ -173,10 +184,19 @@ comportamento padrão sem `--bind-to core` foi observado no notebook, com Open M
 (`testes-mpirun.txt`): 2 processos presos a núcleos, 4 presos ao socket. *Não refeito com o
 Open MPI 5.*
 
-**5. Mais processos que núcleos.** *Não refeito no Ubuntu.* No notebook (6 núcleos), o padrão
-era um processo por núcleo físico, `--use-hwthread-cpus` liberava as CPUs lógicas, e passar
-dos núcleos físicos não ajudava: `contar` caía, mas `distribuir` subia mais. Nesta máquina,
-8 processos em 4 núcleos ficam para o projeto híbrido, que compara 1×4, 2×2 e 4×1.
+**5. Mais processos que núcleos.** Com 8 processos em 4 núcleos (`--use-hwthread-cpus`), a
+resposta depende da versão (complemento acima, Docker):
+
+- `arquivo`: **melhora** de 0,323 para 0,254 s (speedup 4,15, o melhor do MPI). `contar` cai
+  com o hyperthreading (0,285 → 0,228 s), e `ler` continua encolhendo (0,040 → 0,026 s).
+- `p2p` e `coletivas`: **pioram** (0,353 → 0,410 s e 0,390 → 0,464 s). `contar` também cai, mas
+  `distribuir` dobra (0,088 → 0,208 s na p2p): o rank 0 manda 7 pedaços em sequência dividindo o
+  núcleo com outro processo, e na `coletivas` o `combinar` (espera pelo último rank) sobe para
+  0,197 s.
+
+É a mesma conclusão do notebook para a p2p ("passar dos núcleos físicos não ajuda"), mas agora com
+a condição: só não ajuda quando existe uma distribuição central. Sem ela, como na `arquivo`, o
+hyperthreading rende como no OpenMP. Com 8 processos, a dispersão no nativo fica em 14 a 21%.
 
 **6. Se o texto estivesse em 4 máquinas.** O código de coletivas e p2p não serve: o rank 0
 precisaria ter o texto inteiro na memória e mandar tudo pela rede, que é mais lenta que a
