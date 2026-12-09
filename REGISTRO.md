@@ -96,3 +96,21 @@ Medições exploratórias, fora do protocolo de 30 repetições.
 - Por que o Docker fica ≈ 5% mais lento só com 8 threads.
 - `sched` 12% mais lenta que `reduction` com 8 threads, fazendo a mesma conta.
 - Atomic e ingênua mais rápidas com 8 threads que com 4: testar 4 threads em 2 núcleos (`OMP_PLACES="{0,4},{1,5}"`).
+
+## Fase 2: MPI (09/12/2026, noite)
+
+Decisões tomadas **antes** de medir:
+
+| Decisão | Motivo |
+| --- | --- |
+| 30 repetições em todas as configurações | Mesmo número para todas, sem decidir depois de ver os dados |
+| 1, 2 e 4 processos com `mpirun --bind-to core` | Um processo por núcleo físico; com 8 o hyperthreading domina, e isso fica para o híbrido |
+| Binários compilados no contêiner e usados nos dois lados; nativo e Docker alternados | Mesmo protocolo do OpenMP |
+| `mede.sh` grava também as fases (`FASES=fases.csv`) | No MPI, o custo de distribuir e combinar é parte da análise |
+| Script `desafio-mpi/mede_fase2.sh` | A ordem da medição fica registrada e é repetível |
+
+| Problema | Causa | Solução |
+| --- | --- | --- |
+| `docker build` sem DNS (`Temporary failure resolving archive.ubuntu.com`) | O host resolve o nome só por IPv6, e a rede padrão do Docker não tem IPv6 | `docker build --network=host -t mpi .` (vale só para a construção; a medição não usa rede) |
+| `mpirun --bind-to core` aborta dentro do contêiner (`prun:proc-aborted-strsignal`) | O seccomp padrão do Docker bloqueia `mbind`/`set_mempolicy` sem a permissão `SYS_NICE`; o binding do Open MPI usa essas chamadas | `docker run --cap-add=SYS_NICE`. Conferido com `--report-bindings` (ranks 0–3 nos núcleos 0–3) e com `seccomp=unconfined` (mesmo comportamento). Sem binding funcionava, mas nativo e Docker deixariam de rodar nas mesmas condições |
+| `ambiente.txt` do MPI gerado às 12:16 com `powersave` e turbo ligado | Gerado antes de configurar a máquina | Refeito às 18:35 com `performance` e `no_turbo = 1` |
