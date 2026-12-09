@@ -1,0 +1,11 @@
+# executáveis (gerados por make)
+letters
+gerar_texto
+hibrido-letters
+
+# entradas geradas (make entradas) e saídas temporárias
+entradas/
+serial.out
+par.out
+vazio.txt
+tres.txt
