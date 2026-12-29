@@ -1,0 +1,6 @@
+gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0
+Open MPI v5.0.10
+Intel(R) oneAPI DPC++/C++ Compiler 2026.2.1 (2026.2.1.20261118)
+Intel(R) MPI Library for Linux* OS, Version 2021.19.2 Build 20261103 (id: 559a350)
+Ubuntu clang version 21.1.8 (6ubuntu1)
+MPICH Version:      4.3.2

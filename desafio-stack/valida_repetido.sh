@@ -6,8 +6,7 @@
 #   uso (dentro de desafio-stack):  ./valida_repetido.sh 2>&1 | tee valida.log
 #   Variáveis: STACKS="gcc oneapi llvm"  OPTS="O2 O3 nativo fast"  REPS=10
 #              THREADS="1 2 4 8 12"  VAR_OMP / VAR_HIB (ex.: omp-local, hibrido-local)
-# 12 threads é mais que as 8 CPUs lógicas de propósito: mais trocas de contexto, mais
-# intercalações; serve para validar, não para medir.
+# 12 threads é mais que as 8 CPUs lógicas de propósito: serve para validar, não para medir.
 set -u
 cd "$(dirname "$0")"
 export ARQ=../desafio-hibrido/entradas/media.txt

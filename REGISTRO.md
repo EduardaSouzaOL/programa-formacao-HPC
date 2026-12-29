@@ -204,7 +204,7 @@ Diagnóstico (`omp-letters-reduction.c` recompilado com variações):
 | `-O3 -march=native -fno-vectorize` | certo | certo |
 | `-O3 -march=core-avx2` | certo | certo |
 
-- **Não é condição de corrida:** erra com 1 thread e sempre com o mesmo total. A soma dos histogramas das threads é feita pelo runtime OpenMP (`reduction` de vetor), que a protege; o gcc e o clang acertam com as mesmas flags.
+- **Não é condição de corrida:** erra com 1 thread, e o total errado é igual em todas as repetições. A soma dos histogramas das threads é feita pelo runtime OpenMP (`reduction` de vetor), que a protege; o gcc e o clang acertam com as mesmas flags.
 - **É a vetorização do icx com AVX-512, sem detecção de conflito:** no assembly, o incremento do histograma privado da `reduction` vira *gather* + 1 + *scatter* de 4 posições sem `vpconflictd`. Letras iguais no mesmo grupo de 4 se sobrescrevem. A serial usa `vpconflictd` e acerta.
 - A perda cresce com a frequência da letra (e −15%, t −11%, a −10%; q, z e j abaixo de 0,2%).
 - Erram as versões com `reduction` de vetor (reduction, sched, híbrido); acertam local, critical, matriz-pad, a serial e o MPI puro. Caso mínimo: `desafio-stack/revisao/mini-icx-bug.c`.
@@ -227,10 +227,12 @@ Resultado: menor tempo com oneAPI -O3, OpenMP 8 threads, 0,194 s (S 5,43), empat
 | O que mudou | Por quê |
 | --- | --- |
 | Stack C, LLVM (clang 21.1.8 + MPICH 4.3.2 + libomp), `Dockerfile.llvm` | Terceira stack, com compilador, MPI e runtime diferentes. O `Makefile` chama o clang direto porque o `mpicc` do MPICH no Ubuntu acrescenta `-flto=auto` |
-| Arquivos da medição oficial renomeados para `-v2` | Dar lugar a uma medição das três stacks juntas, que ainda não tem resultado registrado |
+| Arquivos da medição oficial renomeados para `-v2` | Dar lugar a uma medição das três stacks juntas (10/12, 15:04), interrompida às 15:23 no MPI -O3. Ficou como `resultados-v3-parcial.csv`, sem uso nas conclusões |
 | `comum/mede.sh` recusa código de saída ≠ 0 e, com `REF=arquivo`, saída diferente da referência | O tempo do icx nativo entrou na matriz mesmo com o histograma errado |
 | Variantes `omp-local` e `hibrido-local` (`-DHIST_LOCAL`) | Contornam o erro do icx nativo; a versão padrão não mudou |
 | `hibrido-letters.c` recusa entrada maior que `INT_MAX` bytes | `hist` e `nlet` são `int`; as versões MPI já recusavam |
-| `valida_repetido.sh` | Repete cada combinação, para achar erros raros. Ainda não rodado por completo |
+| `valida_repetido.sh` | Repete cada configuração, para achar erros raros. Rodado em 17/12 (14:28–15:16) |
 
 `confere_stacks.sh` em 17/12, com as três stacks: 44 de 48 combinações idênticas. As 4 diferentes são as mesmas de 10/12.
+
+`valida_repetido.sh`, 10 repetições de 156 configurações: 136 acertaram todas e 20 erraram todas (OpenMP e híbrido do icx nativo e fast). Nenhum erro intermitente, portanto nenhum sinal de corrida. O `valida.csv` também guarda 726 linhas de uma execução anterior, interrompida. A validação das variantes `local` com icx nativo parou no OpenMP com 12 threads: até ali, tudo certo; o `hibrido-local` não chegou a rodar.

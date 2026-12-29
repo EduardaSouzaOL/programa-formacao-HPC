@@ -27,7 +27,7 @@ $D stack-llvm   make STACK=llvm   todas      # bin/llvm-{O2,O3,nativo,fast}/
 ./valida_repetido.sh                         # o mesmo, repetido e com mais threads e processos
 CHECA=1 ./mede_stacks.sh                     # afinidade de processos e threads
 ./mede_stacks.sh 2>&1 | tee medicao.log      # 30 repetições, recusa medir fora do protocolo
-python3 matriz.py resultados.csv             # matriz em Markdown + matriz.csv
+python3 matriz.py resultados.csv             # matriz em Markdown + matriz.csv (oficial: resultados-v2.csv)
 ```
 
 O código não é copiado: o `Makefile` compila direto `../desafio-openmp/omp-letters-reduction.c`,
@@ -54,7 +54,7 @@ As "bibliotecas" do desafio são aqui a implementação MPI e o runtime OpenMP: 
 usam BLAS/LAPACK nem FFT. As duas mudam junto com a stack.
 
 Uma terceira stack, **LLVM** (`Dockerfile.llvm`: clang 21.1.8, MPICH 4.3.2, libomp), foi montada depois da
-medição oficial. Está validada (seção 4), mas **ainda não tem tempos** nesta entrega.
+medição oficial. Está validada (seção 4), mas **ainda não tem uma medição completa** (seção 9).
 
 Versões medidas (as melhores de cada fase): serial; OpenMP `reduction` 1×8; MPI `arquivo` 4×1
 (um processo por núcleo); híbrido 2×4. Tudo em Docker, nas duas stacks, para que a única diferença
@@ -168,6 +168,11 @@ na entrada média (64 MB), com a serial gcc -O2. **28 de 32 idênticas.** Em 17/
 | oneapi fast OpenMP | 57.170.256 | 52.642.912 |
 | oneapi fast híbrido | 57.170.256 | 52.642.912 |
 
+`valida_repetido.sh` (17/12) repetiu 10 vezes cada uma das 156 configurações: 3 stacks, 4 conjuntos de flags, até
+12 threads e 4 processos. **136 acertaram 10 de 10, e 20 erraram as 10**: exatamente o OpenMP e o híbrido do icx
+nativo e fast, inclusive com 1 thread. O total errado é 52.642.912 em todas, menos com 12 threads (1×12 e 4×3), em que
+a divisão do texto muda e ele varia pouco (52.643.173 e 52.643.870), também igual nas 10 repetições.
+
 O próprio programa acusa o erro (`make_hist()` confere se o total é a soma do histograma).
 Diagnóstico com `omp-letters-reduction.c` recompilado:
 
@@ -181,8 +186,8 @@ Diagnóstico com `omp-letters-reduction.c` recompilado:
 
 - **Não é condição de corrida.** Trocar a `reduction` por histograma local + `critical` faz o erro sumir, o
   que sugere uma soma sem proteção. Mas no meu código essa soma é feita pelo runtime OpenMP (`reduction` de
-  vetor, OpenMP 4.5), que a protege. E o erro aparece com 1 thread, sempre com o mesmo total (52.642.912),
-  o que uma corrida não faz. O gcc e o clang acertam com as mesmas flags.
+  vetor, OpenMP 4.5), que a protege. E o erro aparece com 1 thread, com o mesmo total nas 10 repetições
+  de cada configuração, o que uma corrida não faz. O gcc e o clang acertam com as mesmas flags.
 - **É a vetorização do icx com AVX-512, sem detecção de conflito.** No assembly (`icx -S`), o incremento do
   histograma privado da `reduction` vira *gather* + 1 + *scatter* de 4 posições, sem a instrução
   `vpconflictd`. Quando duas ou mais das 4 letras são iguais, os incrementos se sobrescrevem e só um fica.
@@ -194,7 +199,8 @@ Diagnóstico com `omp-letters-reduction.c` recompilado:
 - **Quem erra:** as versões com `reduction` de vetor (`reduction`, `sched` e o híbrido). Acertam `local`,
   `critical`, `matriz-pad`, a serial e o MPI puro.
 - **Contorno:** as variantes `omp-local` e `hibrido-local` (`-DHIST_LOCAL`), ou `-march=core-avx2`, ou
-  `-fno-vectorize`.
+  `-fno-vectorize`. No i7-11390H, a `omp-local` com icx nativo acertou 10 de 10 com 1, 2, 4 e 8 threads; a
+  `hibrido-local` com icx só foi testada na outra máquina.
 
 O assembly, o caso mínimo e a lista de quem erra foram verificados com o icx 2026.2.0 em outra máquina com
 AVX-512, que reproduz o mesmo total errado; a tabela de flags é do i7-11390H com o 2026.2.1.
@@ -245,9 +251,9 @@ levaria a recomendá-las, mas também não mostraria que contam letras a menos.
 | Boa prática | Como ficou |
 | --- | --- |
 | Uma stack por build | Uma imagem e um `bin/STACK-OPT/` por stack, nada misturado |
-| Registre versões | Tabela da seção 1 (e `versoes.txt`, a incluir). Parcial: o `Dockerfile.oneapi` não fixa versão |
+| Registre versões | `versoes.txt` e a tabela da seção 1. Parcial: o `Dockerfile.oneapi` não fixa versão |
 | Comece com -O2 | -O2 foi a base; -O3, nativo e fast vieram depois, cada um validado |
-| Valide os números | `confere_stacks.sh` nas 32 combinações (48 com a LLVM), uma vez cada; tolerância zero (contagem inteira) |
+| Valide os números | `confere_stacks.sh` nas 32 combinações (48 com a LLVM) e `valida_repetido.sh`, 10 vezes cada; tolerância zero (contagem inteira) |
 | Controle as threads | MPI × OpenMP nunca passa das 8 CPUs lógicas; afinidade conferida com `CHECA=1` |
 | Cuidado com -march | Confirmado e pior: o binário nativo do icx errou na própria máquina |
 | Automatize | Dockerfiles + `Makefile` + scripts; Spack e módulos não usados |
@@ -286,11 +292,23 @@ docker run --rm -i -e OMP_NUM_THREADS=8 -e OMP_PLACES=threads -e OMP_PROC_BIND=c
 
 Reprodutibilidade: o repositório apt da Intel não fixa versão, então um build futuro pode trazer
 outro icx. Para fixar, troque os pacotes por `intel-oneapi-compiler-dpcpp-cpp-2026.2` e
-`intel-oneapi-mpi-devel-2021.19` (nomes com versão do mesmo repositório) e confira com `icx --version`.
+`intel-oneapi-mpi-devel-2021.19` (nomes com versão do mesmo repositório) e confira com `versoes.txt`.
 
-## 9. Pendências
+## 9. Dados e pendências
 
-- Incluir os dados brutos: `resultados-v2.csv` (matriz), `escala.csv` (escalabilidade), `medicao-v2.log` e
-  `versoes.txt`. Estão no PC das medições. Sem eles, `matriz.py` não pode ser refeito a partir do repositório.
-- Rodar `valida_repetido.sh` (cada combinação foi validada uma única vez).
-- Medir as três stacks juntas, com a validação do `mede.sh` ligada e navegador e Slack fechados.
+| Arquivo | Conteúdo |
+| --- | --- |
+| `resultados-v2.csv`, `medicao-v2.log`, `matriz-v2.csv` | Medição oficial da seção 3 |
+| `escala.csv`, `medicao-escala.log` | Escalabilidade |
+| `resultados-v1.csv`, `medicao-v1.log` | Descartada (governador `powersave`, turbo ligado) |
+| `resultados-v3-parcial.csv`, `medicao-v3-parcial.log` | Três stacks juntas, **interrompida** no MPI `-O3`. Não usada nas conclusões |
+| `valida.csv`, `valida.log`, `confere*.log` | Validação das três stacks (17/12) |
+| `valida-local.csv`, `valida-local.log` | Variante `omp-local` com icx, interrompida antes do híbrido |
+
+Para refazer a matriz: `python3 matriz.py resultados-v2.csv`.
+
+A medição parcial reforça o empate: nela, no OpenMP com 8 threads, o oneAPI `-O3` ficou em 0,249 s com IQR de 56%
+(interferência), e o gcc `-O3` em 0,201 s.
+
+Falta medir as três stacks até o fim, com a validação do `mede.sh` ligada e navegador e Slack fechados, e
+validar a `hibrido-local` com o icx no i7-11390H.

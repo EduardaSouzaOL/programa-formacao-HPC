@@ -31,7 +31,7 @@ O mesmo contador com processos MPI que leem cada um o seu pedaço do arquivo e t
 
 ### [`desafio-stack/`](desafio-stack/) — Comparação de stacks de software
 
-Os três contadores (OpenMP, MPI e híbrido) e a serial compilados com GCC e Intel oneAPI, em quatro conjuntos de flags: matriz de desempenho, escalabilidade e diferença numérica, incluindo um erro de resultado do icx com AVX-512. Há uma terceira stack, LLVM, validada e ainda não medida.
+Os três contadores (OpenMP, MPI e híbrido) e a serial compilados com GCC e Intel oneAPI, em quatro conjuntos de flags: matriz de desempenho, escalabilidade e diferença numérica, incluindo um erro de resultado do icx com AVX-512. Há uma terceira stack, LLVM, validada e com medição ainda incompleta.
 
 ## Autoria
  

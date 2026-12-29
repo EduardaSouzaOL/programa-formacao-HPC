@@ -1,0 +1,75 @@
+gcc     O2      serial   idêntica
+gcc     O2      omp      idêntica
+gcc     O2      mpi      idêntica
+gcc     O2      hibrido  idêntica
+gcc     O3      serial   idêntica
+gcc     O3      omp      idêntica
+gcc     O3      mpi      idêntica
+gcc     O3      hibrido  idêntica
+gcc     nativo  serial   idêntica
+gcc     nativo  omp      idêntica
+gcc     nativo  mpi      idêntica
+gcc     nativo  hibrido  idêntica
+gcc     fast    serial   idêntica
+gcc     fast    omp      idêntica
+gcc     fast    mpi      idêntica
+gcc     fast    hibrido  idêntica
+oneapi  O2      serial   idêntica
+oneapi  O2      omp      idêntica
+oneapi  O2      mpi      idêntica
+oneapi  O2      hibrido  idêntica
+oneapi  O3      serial   idêntica
+oneapi  O3      omp      idêntica
+oneapi  O3      mpi      idêntica
+oneapi  O3      hibrido  idêntica
+oneapi  nativo  serial   idêntica
+oneapi  nativo  omp      DIFERENTE (27 linhas)
+1,27c1,27
+< a :  4670542 (  8.17%) ######
+< b :   850746 (  1.49%) #
+< c :  1589973 (  2.78%) ##
+< d :  2430352 (  4.25%) ###
+< e :  7264089 ( 12.71%) #########
+Execution time 0.095463 s (omp_get_max_threads() = 8)
+ERRO: make_hist() devolveu 57170256 letras, mas o histograma soma 52642912
+oneapi  nativo  mpi      idêntica
+oneapi  nativo  hibrido  DIFERENTE (27 linhas)
+1,27c1,27
+< a :  4670542 (  8.17%) ######
+< b :   850746 (  1.49%) #
+< c :  1589973 (  2.78%) ##
+< d :  2430352 (  4.25%) ###
+< e :  7264089 ( 12.71%) #########
+whoami: failed to get username: No such id: 1005
+ler 0.013284 contar 0.118774 combinar 0.022998 total 0.132103 (ranks 2, threads 4)
+ERRO: make_hist() devolveu 57170256 letras, mas o histograma soma 52642912
+oneapi  fast    serial   idêntica
+oneapi  fast    omp      DIFERENTE (27 linhas)
+1,27c1,27
+< a :  4670542 (  8.17%) ######
+< b :   850746 (  1.49%) #
+< c :  1589973 (  2.78%) ##
+< d :  2430352 (  4.25%) ###
+< e :  7264089 ( 12.71%) #########
+Execution time 0.102985 s (omp_get_max_threads() = 8)
+ERRO: make_hist() devolveu 57170256 letras, mas o histograma soma 52642912
+oneapi  fast    mpi      idêntica
+oneapi  fast    hibrido  DIFERENTE (27 linhas)
+1,27c1,27
+< a :  4670542 (  8.17%) ######
+< b :   850746 (  1.49%) #
+< c :  1589973 (  2.78%) ##
+< d :  2430352 (  4.25%) ###
+< e :  7264089 ( 12.71%) #########
+whoami: failed to get username: No such id: 1005
+ler 0.013794 contar 0.109211 combinar 0.019117 total 0.123050 (ranks 2, threads 4)
+ERRO: make_hist() devolveu 57170256 letras, mas o histograma soma 52642912
+llvm    O2      serial   idêntica
+llvm    O2      omp      idêntica
+llvm    O2      mpi      idêntica
+llvm    O2      hibrido  idêntica
+llvm    O3      serial   idêntica
+llvm    O3      omp      idêntica
+llvm    O3      mpi      idêntica
+llvm    O3      hibrido  idêntica
+llvm    nativo  serial   idêntica

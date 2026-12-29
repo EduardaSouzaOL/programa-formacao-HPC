@@ -1,0 +1,332 @@
+== início 14:14
+== omp 1x1 O3
+   4635 root      20   0 5559044 241224  48564 S  18,2   1,5   9:33.22 ds_am
+      1 root      20   0   27084  17772  11392 S   0,0   0,1   2:27.13 systemd
+      2 root      20   0       0      0      0 S   0,0   0,0   0:00.01 kthreadd
+  (gcc-O3 omp procs=1 threads=1: gravando em escala.csv)
+  omp            procs=1  threads=1  rep=1  1.103855 s
+  omp            procs=1  threads=1  rep=2  1.096232 s
+  omp            procs=1  threads=1  rep=3  1.091639 s
+  omp            procs=1  threads=1  rep=4  1.093695 s
+  omp            procs=1  threads=1  rep=5  1.090268 s
+  omp            procs=1  threads=1  rep=6  1.091345 s
+  omp            procs=1  threads=1  rep=7  1.091459 s
+  omp            procs=1  threads=1  rep=8  1.090980 s
+  omp            procs=1  threads=1  rep=9  1.089601 s
+  omp            procs=1  threads=1  rep=10 1.115606 s
+  omp            procs=1  threads=1  rep=11 1.090225 s
+  omp            procs=1  threads=1  rep=12 1.091297 s
+  omp            procs=1  threads=1  rep=13 1.089945 s
+  omp            procs=1  threads=1  rep=14 1.090347 s
+  omp            procs=1  threads=1  rep=15 1.092413 s
+  omp            procs=1  threads=1  rep=16 1.093786 s
+  omp            procs=1  threads=1  rep=17 1.094885 s
+  omp            procs=1  threads=1  rep=18 1.089609 s
+  omp            procs=1  threads=1  rep=19 1.090684 s
+  omp            procs=1  threads=1  rep=20 1.088790 s
+  omp            procs=1  threads=1  rep=21 1.091267 s
+  omp            procs=1  threads=1  rep=22 1.092341 s
+  omp            procs=1  threads=1  rep=23 1.092388 s
+  omp            procs=1  threads=1  rep=24 1.092780 s
+  omp            procs=1  threads=1  rep=25 1.094162 s
+  omp            procs=1  threads=1  rep=26 1.167285 s
+  omp            procs=1  threads=1  rep=27 1.088597 s
+  omp            procs=1  threads=1  rep=28 1.090693 s
+  omp            procs=1  threads=1  rep=29 1.090744 s
+  omp            procs=1  threads=1  rep=30 1.091451 s
+  (oneapi-O3 omp procs=1 threads=1: gravando em escala.csv)
+  omp            procs=1  threads=1  rep=1  1.096848 s
+  omp            procs=1  threads=1  rep=2  1.097360 s
+  omp            procs=1  threads=1  rep=3  1.095203 s
+  omp            procs=1  threads=1  rep=4  1.095368 s
+  omp            procs=1  threads=1  rep=5  1.096648 s
+  omp            procs=1  threads=1  rep=6  1.096484 s
+  omp            procs=1  threads=1  rep=7  1.096161 s
+  omp            procs=1  threads=1  rep=8  1.096916 s
+  omp            procs=1  threads=1  rep=9  1.097063 s
+  omp            procs=1  threads=1  rep=10 1.102838 s
+  omp            procs=1  threads=1  rep=11 1.106550 s
+  omp            procs=1  threads=1  rep=12 1.099534 s
+  omp            procs=1  threads=1  rep=13 1.099659 s
+  omp            procs=1  threads=1  rep=14 1.100382 s
+  omp            procs=1  threads=1  rep=15 1.098146 s
+  omp            procs=1  threads=1  rep=16 1.108487 s
+  omp            procs=1  threads=1  rep=17 1.103561 s
+  omp            procs=1  threads=1  rep=18 1.098782 s
+  omp            procs=1  threads=1  rep=19 1.102043 s
+  omp            procs=1  threads=1  rep=20 1.105523 s
+  omp            procs=1  threads=1  rep=21 1.098785 s
+  omp            procs=1  threads=1  rep=22 1.096824 s
+  omp            procs=1  threads=1  rep=23 1.105226 s
+  omp            procs=1  threads=1  rep=24 1.094017 s
+  omp            procs=1  threads=1  rep=25 1.100829 s
+  omp            procs=1  threads=1  rep=26 1.096512 s
+  omp            procs=1  threads=1  rep=27 1.098295 s
+  omp            procs=1  threads=1  rep=28 1.095338 s
+  omp            procs=1  threads=1  rep=29 1.096381 s
+  omp            procs=1  threads=1  rep=30 1.095526 s
+== omp 1x2 O3
+   1378 root      20   0  386608   9884   8992 S   9,1   0,1   0:23.00 thermald
+      1 root      20   0   27084  17772  11392 S   0,0   0,1   2:30.36 systemd
+      2 root      20   0       0      0      0 S   0,0   0,0   0:00.01 kthreadd
+  (gcc-O3 omp procs=1 threads=2: gravando em escala.csv)
+  omp            procs=1  threads=2  rep=1  0.561256 s
+  omp            procs=1  threads=2  rep=2  0.551840 s
+  omp            procs=1  threads=2  rep=3  0.553350 s
+  omp            procs=1  threads=2  rep=4  0.550946 s
+  omp            procs=1  threads=2  rep=5  0.552248 s
+  omp            procs=1  threads=2  rep=6  0.553014 s
+  omp            procs=1  threads=2  rep=7  0.551700 s
+  omp            procs=1  threads=2  rep=8  0.554202 s
+  omp            procs=1  threads=2  rep=9  0.554450 s
+  omp            procs=1  threads=2  rep=10 0.554373 s
+  omp            procs=1  threads=2  rep=11 0.551824 s
+  omp            procs=1  threads=2  rep=12 0.568017 s
+  omp            procs=1  threads=2  rep=13 0.552538 s
+  omp            procs=1  threads=2  rep=14 0.551792 s
+  omp            procs=1  threads=2  rep=15 0.552924 s
+  omp            procs=1  threads=2  rep=16 0.555958 s
+  omp            procs=1  threads=2  rep=17 0.552308 s
+  omp            procs=1  threads=2  rep=18 0.551124 s
+  omp            procs=1  threads=2  rep=19 0.559990 s
+  omp            procs=1  threads=2  rep=20 0.552082 s
+  omp            procs=1  threads=2  rep=21 0.567268 s
+  omp            procs=1  threads=2  rep=22 0.552653 s
+  omp            procs=1  threads=2  rep=23 0.554875 s
+  omp            procs=1  threads=2  rep=24 0.554960 s
+  omp            procs=1  threads=2  rep=25 0.558388 s
+  omp            procs=1  threads=2  rep=26 0.553851 s
+  omp            procs=1  threads=2  rep=27 0.552905 s
+  omp            procs=1  threads=2  rep=28 0.552177 s
+  omp            procs=1  threads=2  rep=29 0.552994 s
+  omp            procs=1  threads=2  rep=30 0.553554 s
+  (oneapi-O3 omp procs=1 threads=2: gravando em escala.csv)
+  omp            procs=1  threads=2  rep=1  0.558173 s
+  omp            procs=1  threads=2  rep=2  0.560245 s
+  omp            procs=1  threads=2  rep=3  0.558347 s
+  omp            procs=1  threads=2  rep=4  0.557521 s
+  omp            procs=1  threads=2  rep=5  0.567581 s
+  omp            procs=1  threads=2  rep=6  0.557183 s
+  omp            procs=1  threads=2  rep=7  0.557950 s
+  omp            procs=1  threads=2  rep=8  0.556893 s
+  omp            procs=1  threads=2  rep=9  0.558979 s
+  omp            procs=1  threads=2  rep=10 0.559649 s
+  omp            procs=1  threads=2  rep=11 0.558791 s
+  omp            procs=1  threads=2  rep=12 0.556891 s
+  omp            procs=1  threads=2  rep=13 0.558022 s
+  omp            procs=1  threads=2  rep=14 0.559030 s
+  omp            procs=1  threads=2  rep=15 0.557629 s
+  omp            procs=1  threads=2  rep=16 0.560389 s
+  omp            procs=1  threads=2  rep=17 0.559372 s
+  omp            procs=1  threads=2  rep=18 0.557303 s
+  omp            procs=1  threads=2  rep=19 0.557989 s
+  omp            procs=1  threads=2  rep=20 0.557722 s
+  omp            procs=1  threads=2  rep=21 0.560363 s
+  omp            procs=1  threads=2  rep=22 0.557152 s
+  omp            procs=1  threads=2  rep=23 0.559816 s
+  omp            procs=1  threads=2  rep=24 0.567594 s
+  omp            procs=1  threads=2  rep=25 0.556276 s
+  omp            procs=1  threads=2  rep=26 0.559556 s
+  omp            procs=1  threads=2  rep=27 0.558410 s
+  omp            procs=1  threads=2  rep=28 0.568236 s
+  omp            procs=1  threads=2  rep=29 0.560646 s
+  omp            procs=1  threads=2  rep=30 0.560069 s
+== omp 1x4 O3
+   4635 root      20   0 5559044 241616  48564 S  10,0   1,6   9:47.39 ds_am
+ 676001 meso      20   0   10876   6056   3952 R  10,0   0,0   0:00.01 top
+      1 root      20   0   27084  17772  11392 S   0,0   0,1   2:33.20 systemd
+  (gcc-O3 omp procs=1 threads=4: gravando em escala.csv)
+  omp            procs=1  threads=4  rep=1  0.283267 s
+  omp            procs=1  threads=4  rep=2  0.290620 s
+  omp            procs=1  threads=4  rep=3  0.283559 s
+  omp            procs=1  threads=4  rep=4  0.285210 s
+  omp            procs=1  threads=4  rep=5  0.285806 s
+  omp            procs=1  threads=4  rep=6  0.285832 s
+  omp            procs=1  threads=4  rep=7  0.282399 s
+  omp            procs=1  threads=4  rep=8  0.284314 s
+  omp            procs=1  threads=4  rep=9  0.284431 s
+  omp            procs=1  threads=4  rep=10 0.286265 s
+  omp            procs=1  threads=4  rep=11 0.283583 s
+  omp            procs=1  threads=4  rep=12 0.282130 s
+  omp            procs=1  threads=4  rep=13 0.284903 s
+  omp            procs=1  threads=4  rep=14 0.285567 s
+  omp            procs=1  threads=4  rep=15 0.283159 s
+  omp            procs=1  threads=4  rep=16 0.283122 s
+  omp            procs=1  threads=4  rep=17 0.283609 s
+  omp            procs=1  threads=4  rep=18 0.291127 s
+  omp            procs=1  threads=4  rep=19 0.283049 s
+  omp            procs=1  threads=4  rep=20 0.282792 s
+  omp            procs=1  threads=4  rep=21 0.282276 s
+  omp            procs=1  threads=4  rep=22 0.284288 s
+  omp            procs=1  threads=4  rep=23 0.284161 s
+  omp            procs=1  threads=4  rep=24 0.282198 s
+  omp            procs=1  threads=4  rep=25 0.286892 s
+  omp            procs=1  threads=4  rep=26 0.285246 s
+  omp            procs=1  threads=4  rep=27 0.284326 s
+  omp            procs=1  threads=4  rep=28 0.283062 s
+  omp            procs=1  threads=4  rep=29 0.282666 s
+  omp            procs=1  threads=4  rep=30 0.290762 s
+  (oneapi-O3 omp procs=1 threads=4: gravando em escala.csv)
+  omp            procs=1  threads=4  rep=1  0.286839 s
+  omp            procs=1  threads=4  rep=2  0.291172 s
+  omp            procs=1  threads=4  rep=3  0.289808 s
+  omp            procs=1  threads=4  rep=4  0.288009 s
+  omp            procs=1  threads=4  rep=5  0.292029 s
+  omp            procs=1  threads=4  rep=6  0.290892 s
+  omp            procs=1  threads=4  rep=7  0.288087 s
+  omp            procs=1  threads=4  rep=8  0.288828 s
+  omp            procs=1  threads=4  rep=9  0.289692 s
+  omp            procs=1  threads=4  rep=10 0.287455 s
+  omp            procs=1  threads=4  rep=11 0.294451 s
+  omp            procs=1  threads=4  rep=12 0.291773 s
+  omp            procs=1  threads=4  rep=13 0.293129 s
+  omp            procs=1  threads=4  rep=14 0.288288 s
+  omp            procs=1  threads=4  rep=15 0.293135 s
+  omp            procs=1  threads=4  rep=16 0.289024 s
+  omp            procs=1  threads=4  rep=17 0.292961 s
+  omp            procs=1  threads=4  rep=18 0.290421 s
+  omp            procs=1  threads=4  rep=19 0.291120 s
+  omp            procs=1  threads=4  rep=20 0.289293 s
+  omp            procs=1  threads=4  rep=21 0.289664 s
+  omp            procs=1  threads=4  rep=22 0.289038 s
+  omp            procs=1  threads=4  rep=23 0.290920 s
+  omp            procs=1  threads=4  rep=24 0.291351 s
+  omp            procs=1  threads=4  rep=25 0.289845 s
+  omp            procs=1  threads=4  rep=26 0.289159 s
+  omp            procs=1  threads=4  rep=27 0.289343 s
+  omp            procs=1  threads=4  rep=28 0.289866 s
+  omp            procs=1  threads=4  rep=29 0.314617 s
+  omp            procs=1  threads=4  rep=30 0.290450 s
+== mpi 1x1 O3
+      1 root      20   0   27084  17772  11392 S   0,0   0,1   2:35.72 systemd
+      2 root      20   0       0      0      0 S   0,0   0,0   0:00.01 kthreadd
+      3 root      20   0       0      0      0 S   0,0   0,0   0:00.00 pool_wo+
+  (gcc-O3 mpi procs=1 threads=1: gravando em escala.csv)
+  mpi            procs=1  threads=1  rep=1  1.171303 s
+  mpi            procs=1  threads=1  rep=2  1.226719 s
+  mpi            procs=1  threads=1  rep=3  1.267782 s
+  mpi            procs=1  threads=1  rep=4  1.188575 s
+  mpi            procs=1  threads=1  rep=5  1.194468 s
+  mpi            procs=1  threads=1  rep=6  1.186295 s
+  mpi            procs=1  threads=1  rep=7  1.179629 s
+  mpi            procs=1  threads=1  rep=8  1.189422 s
+  mpi            procs=1  threads=1  rep=9  1.176818 s
+  mpi            procs=1  threads=1  rep=10 1.187880 s
+  mpi            procs=1  threads=1  rep=11 1.187559 s
+  mpi            procs=1  threads=1  rep=12 1.174083 s
+  mpi            procs=1  threads=1  rep=13 1.175755 s
+  mpi            procs=1  threads=1  rep=14 1.171695 s
+  mpi            procs=1  threads=1  rep=15 1.184385 s
+  mpi            procs=1  threads=1  rep=16 1.171126 s
+  mpi            procs=1  threads=1  rep=17 1.182088 s
+  mpi            procs=1  threads=1  rep=18 1.185861 s
+  mpi            procs=1  threads=1  rep=19 1.178017 s
+  mpi            procs=1  threads=1  rep=20 1.180977 s
+  mpi            procs=1  threads=1  rep=21 1.167782 s
+  mpi            procs=1  threads=1  rep=22 1.175550 s
+  mpi            procs=1  threads=1  rep=23 1.176858 s
+  mpi            procs=1  threads=1  rep=24 1.176028 s
+  mpi            procs=1  threads=1  rep=25 1.186188 s
+  mpi            procs=1  threads=1  rep=26 1.179198 s
+  mpi            procs=1  threads=1  rep=27 1.185846 s
+  mpi            procs=1  threads=1  rep=28 1.183181 s
+  mpi            procs=1  threads=1  rep=29 1.208741 s
+  mpi            procs=1  threads=1  rep=30 1.190786 s
+  (oneapi-O3 mpi procs=1 threads=1: gravando em escala.csv)
+  mpi            procs=1  threads=1  rep=1  1.173946 s
+  mpi            procs=1  threads=1  rep=2  1.180487 s
+  mpi            procs=1  threads=1  rep=3  1.176555 s
+  mpi            procs=1  threads=1  rep=4  1.177090 s
+  mpi            procs=1  threads=1  rep=5  1.170322 s
+  mpi            procs=1  threads=1  rep=6  1.173467 s
+  mpi            procs=1  threads=1  rep=7  1.175541 s
+  mpi            procs=1  threads=1  rep=8  1.174949 s
+  mpi            procs=1  threads=1  rep=9  1.173535 s
+  mpi            procs=1  threads=1  rep=10 1.173702 s
+  mpi            procs=1  threads=1  rep=11 1.200247 s
+  mpi            procs=1  threads=1  rep=12 1.173478 s
+  mpi            procs=1  threads=1  rep=13 1.177127 s
+  mpi            procs=1  threads=1  rep=14 1.178686 s
+  mpi            procs=1  threads=1  rep=15 1.244881 s
+  mpi            procs=1  threads=1  rep=16 1.169928 s
+  mpi            procs=1  threads=1  rep=17 1.172250 s
+  mpi            procs=1  threads=1  rep=18 1.179392 s
+  mpi            procs=1  threads=1  rep=19 1.171673 s
+  mpi            procs=1  threads=1  rep=20 1.172264 s
+  mpi            procs=1  threads=1  rep=21 1.172387 s
+  mpi            procs=1  threads=1  rep=22 1.175087 s
+  mpi            procs=1  threads=1  rep=23 1.173473 s
+  mpi            procs=1  threads=1  rep=24 1.174217 s
+  mpi            procs=1  threads=1  rep=25 1.171628 s
+  mpi            procs=1  threads=1  rep=26 1.174949 s
+  mpi            procs=1  threads=1  rep=27 1.177726 s
+  mpi            procs=1  threads=1  rep=28 1.176705 s
+  mpi            procs=1  threads=1  rep=29 1.175576 s
+  mpi            procs=1  threads=1  rep=30 1.182555 s
+== mpi 2x1 O3
+ 710355 meso      20   0   10876   6088   3984 R   9,1   0,0   0:00.01 top
+      1 root      20   0   27084  17772  11392 S   0,0   0,1   2:38.82 systemd
+      2 root      20   0       0      0      0 S   0,0   0,0   0:00.01 kthreadd
+  (gcc-O3 mpi procs=2 threads=1: gravando em escala.csv)
+  mpi            procs=2  threads=1  rep=1  0.718039 s
+  mpi            procs=2  threads=1  rep=2  0.589952 s
+  mpi            procs=2  threads=1  rep=3  0.592075 s
+  mpi            procs=2  threads=1  rep=4  0.593351 s
+  mpi            procs=2  threads=1  rep=5  0.590129 s
+  mpi            procs=2  threads=1  rep=6  0.593363 s
+  mpi            procs=2  threads=1  rep=7  0.593739 s
+  mpi            procs=2  threads=1  rep=8  0.586254 s
+  mpi            procs=2  threads=1  rep=9  0.590778 s
+  mpi            procs=2  threads=1  rep=10 0.594717 s
+  mpi            procs=2  threads=1  rep=11 0.587775 s
+  mpi            procs=2  threads=1  rep=12 0.591292 s
+  mpi            procs=2  threads=1  rep=13 0.595733 s
+  mpi            procs=2  threads=1  rep=14 0.592437 s
+  mpi            procs=2  threads=1  rep=15 0.592155 s
+  mpi            procs=2  threads=1  rep=16 0.589719 s
+  mpi            procs=2  threads=1  rep=17 0.592840 s
+  mpi            procs=2  threads=1  rep=18 0.594478 s
+  mpi            procs=2  threads=1  rep=19 0.591110 s
+  mpi            procs=2  threads=1  rep=20 0.590423 s
+  mpi            procs=2  threads=1  rep=21 0.589742 s
+  mpi            procs=2  threads=1  rep=22 0.591938 s
+  mpi            procs=2  threads=1  rep=23 0.588437 s
+  mpi            procs=2  threads=1  rep=24 0.594985 s
+  mpi            procs=2  threads=1  rep=25 0.590361 s
+  mpi            procs=2  threads=1  rep=26 0.589464 s
+  mpi            procs=2  threads=1  rep=27 0.597962 s
+  mpi            procs=2  threads=1  rep=28 0.590554 s
+  mpi            procs=2  threads=1  rep=29 0.588134 s
+  mpi            procs=2  threads=1  rep=30 0.589427 s
+  (oneapi-O3 mpi procs=2 threads=1: gravando em escala.csv)
+  mpi            procs=2  threads=1  rep=1  0.584035 s
+  mpi            procs=2  threads=1  rep=2  0.584674 s
+  mpi            procs=2  threads=1  rep=3  0.585451 s
+  mpi            procs=2  threads=1  rep=4  0.587131 s
+  mpi            procs=2  threads=1  rep=5  0.587897 s
+  mpi            procs=2  threads=1  rep=6  0.587029 s
+  mpi            procs=2  threads=1  rep=7  0.584991 s
+  mpi            procs=2  threads=1  rep=8  0.624845 s
+  mpi            procs=2  threads=1  rep=9  0.585213 s
+  mpi            procs=2  threads=1  rep=10 0.585411 s
+  mpi            procs=2  threads=1  rep=11 0.584138 s
+  mpi            procs=2  threads=1  rep=12 0.583531 s
+  mpi            procs=2  threads=1  rep=13 0.584197 s
+  mpi            procs=2  threads=1  rep=14 0.585806 s
+  mpi            procs=2  threads=1  rep=15 0.587190 s
+  mpi            procs=2  threads=1  rep=16 0.585201 s
+  mpi            procs=2  threads=1  rep=17 0.584883 s
+  mpi            procs=2  threads=1  rep=18 0.804345 s
+  mpi            procs=2  threads=1  rep=19 0.586457 s
+  mpi            procs=2  threads=1  rep=20 0.586759 s
+  mpi            procs=2  threads=1  rep=21 0.584441 s
+  mpi            procs=2  threads=1  rep=22 0.586129 s
+  mpi            procs=2  threads=1  rep=23 0.586760 s
+  mpi            procs=2  threads=1  rep=24 0.584893 s
+  mpi            procs=2  threads=1  rep=25 0.585086 s
+  mpi            procs=2  threads=1  rep=26 0.583056 s
+  mpi            procs=2  threads=1  rep=27 0.584672 s
+  mpi            procs=2  threads=1  rep=28 0.590516 s
+  mpi            procs=2  threads=1  rep=29 0.586219 s
+  mpi            procs=2  threads=1  rep=30 0.587122 s
+fim: 14:21

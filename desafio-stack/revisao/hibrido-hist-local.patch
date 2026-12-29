@@ -1,0 +1,63 @@
+--- a/desafio-hibrido/hibrido-letters.c	2026-12-17 14:48:00.688659931 +0000
++++ b/desafio-hibrido/hibrido-letters.c	2026-12-17 14:48:00.729280420 +0000
+@@ -52,6 +52,7 @@
+ #include <ctype.h>
+ #include <string.h>
+ #include <assert.h>
++#include <limits.h>
+ #include <sys/types.h>
+ #include <mpi.h>
+ #include <omp.h>
+@@ -74,6 +75,7 @@
+         hist[j] = 0;
+     }
+ 
++#ifndef HIST_LOCAL
+     /* Count occurrences: cada thread conta uma parte do pedaço deste rank */
+     #pragma omp parallel for default(none) shared(text, n) \
+                              reduction(+:nlet) reduction(+:hist[:ALPHA_LEN])
+@@ -85,6 +87,31 @@
+             hist[idx]++;
+         }
+     }
++#else
++    /* -DHIST_LOCAL: histograma privado por thread e soma protegida no fim (como a
++     * omp-letters-local.c). Contorna o erro do icx com AVX-512 na reduction de vetor
++     * (17/12/2026: incremento vetorizado com gather/scatter sem detecção de conflito). */
++    #pragma omp parallel default(none) shared(text, n, hist, nlet)
++    {
++        int meu[ALPHA_LEN] = {0};
++        int meu_nlet = 0;
++        #pragma omp for
++        for (size_t i=0; i<n; i++) {
++            const unsigned char c = text[i];
++            if (isalpha(c)) {
++                meu_nlet++;
++                meu[tolower(c) - 'a']++;
++            }
++        }
++        #pragma omp critical
++        {
++            for (int j=0; j<ALPHA_LEN; j++) {
++                hist[j] += meu[j];
++            }
++            nlet += meu_nlet;
++        }
++    }
++#endif
+ 
+     return nlet;
+ }
+@@ -158,6 +185,12 @@
+     const double t0 = MPI_Wtime();
+ 
+     MPI_Bcast(&n, 1, MPI_LONG_LONG, 0, MPI_COMM_WORLD);
++    if (n > INT_MAX) {   /* hist e nlet são int */
++        if (rank == 0) {
++            fprintf(stderr, "ERRO: entrada com %lld bytes, o limite é %d\n", n, INT_MAX);
++        }
++        MPI_Abort(MPI_COMM_WORLD, EXIT_FAILURE);
++    }
+     const long long resto = n % p;
+     const size_t meu_n = (size_t)(n / p + (rank < resto));
+     const long long inicio = rank * (n / p) + (rank < resto ? rank : resto);
