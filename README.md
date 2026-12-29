@@ -25,6 +25,14 @@ Desafio da aula de OpenMP: versões paralelas do contador de letras (critical, a
 
 Desafio da aula de MPI: o mesmo contador com coletivas, só com Send/Recv e com cada processo lendo o seu pedaço do arquivo, mais a receita do contêiner com Open MPI.
 
+### [`desafio-hibrido/`](desafio-hibrido/) — Histograma de letras em MPI + OpenMP
+
+O mesmo contador com processos MPI que leem cada um o seu pedaço do arquivo e threads OpenMP dentro de cada processo. Resultados e análise em `ENTREGA.md`.
+
+### [`desafio-stack/`](desafio-stack/) — Comparação de stacks de software
+
+Os três contadores (OpenMP, MPI e híbrido) e a serial compilados com GCC e Intel oneAPI, em quatro conjuntos de flags: matriz de desempenho, escalabilidade e diferença numérica, incluindo um erro de resultado do icx com AVX-512. Há uma terceira stack, LLVM, validada e ainda não medida.
+
 ## Autoria
  
 Maria Eduarda Souza de Oliveira (Duda).
