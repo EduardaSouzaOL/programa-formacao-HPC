@@ -12,8 +12,13 @@
 #   STACK=gcc15-ompi5-nativo   FLAGS=O2
 #   FASES=arquivo.csv   grava também as fases do MPI (distribuir ou ler, contar,
 #                       combinar, total) quando o programa as imprime
+#   REF=ref.out         saída padrão esperada (histograma da serial na MESMA entrada);
+#                       uma execução com saída diferente conta como falha
 #
-# Se uma execução não imprimir o tempo, a saída de erro dela vai para
+# Uma execução só vale se imprimir o tempo E terminar com código 0 (os programas
+# devolvem 1 quando o histograma não soma o total de letras).
+#
+# Se uma execução falhar, a saída de erro dela vai para
 # SAIDA-falhas.log (ex.: resultados-falhas.log).
 #
 # Faz 1 execução de aquecimento (descartada) e depois REPS execuções medidas.
@@ -28,7 +33,7 @@ STACK=${STACK:-gcc15-ompi5-nativo}
 FLAGS=${FLAGS:-O2}
 
 if [ $# -lt 4 ]; then
-    sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//' >&2
+    sed -n '2,26p' "$0" | sed 's/^# \{0,1\}//' >&2
     exit 1
 fi
 versao=$1; procs=$2; threads=$3; shift 3
@@ -45,10 +50,14 @@ echo "  ($STACK $versao procs=$procs threads=$threads: gravando em $SAIDA)" >&2
 OMP_NUM_THREADS=$threads "$@" < "$ENTRADA" > /dev/null 2>&1
 
 for r in $(seq "$REPS"); do
-    err=$(OMP_NUM_THREADS=$threads "$@" < "$ENTRADA" 2>&1 >/dev/null); rc=$?
+    saida=$(mktemp)
+    err=$(OMP_NUM_THREADS=$threads "$@" < "$ENTRADA" 2>&1 >"$saida"); rc=$?
+    difere=0
+    if [ -n "${REF:-}" ] && ! cmp -s "$saida" "$REF"; then difere=1; fi
+    rm -f "$saida"
     linha=$(echo "$err" | grep -E '(Execution time|total) [0-9.]+' | tail -1)
     t=$(echo "$linha" | sed -nE 's/.*(Execution time|total) ([0-9.]+).*/\2/p')
-    if [ -z "$t" ]; then
+    if [ -z "$t" ] || [ "$rc" -ne 0 ] || [ "$difere" -eq 1 ]; then
         echo "FALHOU: $versao procs=$procs threads=$threads rep=$r (código $rc; detalhes em ${SAIDA%.csv}-falhas.log)" >&2
         { echo "== $(date '+%F %T') $STACK $versao procs=$procs threads=$threads rep=$r código=$rc"
           echo "$err"; } >> "${SAIDA%.csv}-falhas.log"
