@@ -145,7 +145,7 @@ cada stack contra ela mesma com p = 1:
 | --- | --- | --- | --- | --- |
 | 1 | 1,091 s (1,00) | 1,098 s (1,00) | 1,183 s (1,00) | 1,175 s (1,00) |
 | 2 | 0,553 s (1,97) | 0,559 s (1,97) | 0,591 s (2,00) | 0,585 s (2,01) |
-| 4 | 0,284 s (3,84) | 0,290 s (3,79) | 0,299 s (3,96) | 0,315 s (3,74) |
+| 4 | 0,284 s (3,84) | 0,290 s (3,79) | 0,299 s (3,95) | 0,315 s (3,74) |
 | 8 | 0,210 s (5,20) | 0,194 s (5,66) | | |
 
 Até 4 núcleos as stacks escalam praticamente igual: diferença de até 2% no OpenMP e no MPI com 2 processos
@@ -304,8 +304,10 @@ outro icx. Para fixar, troque os pacotes por `intel-oneapi-compiler-dpcpp-cpp-20
 | `resultados-v3-parcial.csv`, `medicao-v3-parcial.log` | Três stacks juntas, **interrompida** no MPI `-O3`. Não usada nas conclusões |
 | `valida.csv`, `valida.log`, `confere*.log` | Validação das três stacks (17/12) |
 | `valida-local.csv`, `valida-local.log` | Variante `omp-local` com icx, interrompida antes do híbrido |
+| `apresentacao/` | Slides em PDF e o gerador (`gera-apresentacao.py`) |
 
-Para refazer a matriz: `python3 matriz.py resultados-v2.csv`.
+Para refazer a matriz: `python3 matriz.py resultados-v2.csv`. Para refazer os slides, dentro de `apresentacao/`, com
+pandas e Chrome: `python3 gera-apresentacao.py .. ../ENTREGA.md` (gera `deck.pdf`).
 
 A medição parcial reforça o empate: nela, no OpenMP com 8 threads, o oneAPI `-O3` ficou em 0,249 s com IQR de 56%
 (interferência), e o gcc `-O3` em 0,201 s.
