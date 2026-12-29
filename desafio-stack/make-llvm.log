@@ -1,0 +1,13 @@
+for o in O2 O3 nativo fast; do make --no-print-directory STACK=llvm OPT=$o || exit 1; done
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O2 -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/llvm-O2/hibrido
+clang -std=c99 -Wall -Wextra -Wpedantic -O2 -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/llvm-O2/omp-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O2 -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/llvm-O2/hibrido-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O3 -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/llvm-O3/hibrido
+clang -std=c99 -Wall -Wextra -Wpedantic -O3 -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/llvm-O3/omp-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O3 -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/llvm-O3/hibrido-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/llvm-nativo/hibrido
+clang -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/llvm-nativo/omp-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/llvm-nativo/hibrido-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/llvm-fast/hibrido
+clang -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/llvm-fast/omp-local
+clang -I/usr/lib/x86_64-linux-gnu/mpich/include -L/usr/lib/x86_64-linux-gnu/mpich/lib -lmpich -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/llvm-fast/hibrido-local

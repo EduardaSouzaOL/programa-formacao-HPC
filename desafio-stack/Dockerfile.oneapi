@@ -1,0 +1,25 @@
+# Stack B: Intel oneAPI (compilador icx + Intel MPI + runtime OpenMP libiomp5),
+# pelo repositório apt da Intel, sobre o mesmo Ubuntu 26.04 da stack A.
+#   docker build --network=host -t stack-oneapi -f Dockerfile.oneapi .
+# O ENTRYPOINT carrega o setvars.sh antes de qualquer comando (icx, mpiicx, mpirun).
+FROM ubuntu:26.04
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates gnupg wget make libc6-dev && \
+    wget -qO- https://apt.repos.intel.com/intel-gpg-keys/GPG-PUB-KEY-INTEL-SW-PRODUCTS.PUB \
+        | gpg --dearmor -o /usr/share/keyrings/oneapi-archive-keyring.gpg && \
+    echo "deb [signed-by=/usr/share/keyrings/oneapi-archive-keyring.gpg] https://apt.repos.intel.com/oneapi all main" \
+        > /etc/apt/sources.list.d/oneAPI.list && \
+    apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        intel-oneapi-compiler-dpcpp-cpp intel-oneapi-mpi-devel && \
+    rm -rf /var/lib/apt/lists/*
+
+# Intel MPI num nó só: memória compartilhada e processos lançados com fork (sem ssh)
+ENV LC_ALL=C \
+    I_MPI_FABRICS=shm \
+    I_MPI_HYDRA_BOOTSTRAP=fork \
+    HOME=/tmp
+ENTRYPOINT ["/bin/bash", "-c", "source /opt/intel/oneapi/setvars.sh --force > /dev/null && exec \"$@\"", "--"]
+WORKDIR /work

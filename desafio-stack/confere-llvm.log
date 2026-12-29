@@ -1,0 +1,9 @@
+llvm    nativo  serial   idêntica
+llvm    nativo  omp      idêntica
+llvm    nativo  mpi      idêntica
+llvm    nativo  hibrido  idêntica
+llvm    fast    serial   idêntica
+llvm    fast    omp      idêntica
+llvm    fast    mpi      idêntica
+llvm    fast    hibrido  idêntica
+diferentes: 0

@@ -1,0 +1,6 @@
+== início 15:16
+oneapi  nativo  serial   1x1    10/10 certas
+oneapi  nativo  omp      1x1    10/10 certas
+oneapi  nativo  omp      1x2    10/10 certas
+oneapi  nativo  omp      1x4    10/10 certas
+oneapi  nativo  omp      1x8    10/10 certas
