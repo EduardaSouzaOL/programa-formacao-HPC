@@ -1,0 +1,13 @@
+for o in O2 O3 nativo fast; do make --no-print-directory STACK=gcc OPT=$o || exit 1; done
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O2 -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/gcc-O2/hibrido
+gcc -std=c99 -Wall -Wextra -Wpedantic -O2 -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/gcc-O2/omp-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O2 -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/gcc-O2/hibrido-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O3 -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/gcc-O3/hibrido
+gcc -std=c99 -Wall -Wextra -Wpedantic -O3 -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/gcc-O3/omp-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O3 -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/gcc-O3/hibrido-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/gcc-nativo/hibrido
+gcc -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/gcc-nativo/omp-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/gcc-nativo/hibrido-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -fopenmp ../desafio-hibrido/hibrido-letters.c -o bin/gcc-fast/hibrido
+gcc -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -fopenmp ../desafio-openmp/omp-letters-local.c -o bin/gcc-fast/omp-local
+mpicc -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -fopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/gcc-fast/hibrido-local

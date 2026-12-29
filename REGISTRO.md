@@ -168,3 +168,71 @@ Resultado: com 4 núcleos, 4×1 (0,327 s no Docker) > 2×2 (0,340) > 1×4 (0,391
 - Como: `mede_fase2.sh` com PROCS=8 e `--use-hwthread-cpus --map-by hwthread --bind-to hwthread`, 30 repetições, nativo e Docker alternados, navegador fechado. Saídas em `desafio-mpi/resultados-p8.csv` e `fases-p8.csv`. Nenhuma falha.
 - Resultado (mediana total, Docker / nativo): arquivo 0,254 / 0,313 s; p2p 0,410 / 0,556 s; coletivas 0,464 / 0,490 s.
 - Conclusão: a `arquivo` melhora (S 4,15, melhor do MPI) porque não tem distribuição central e o hyperthreading acelera o `contar`. A p2p e a coletivas pioram porque o `distribuir` dobra. O nativo com 8 processos ficou com IQR de 14 a 21%, então a comparação usa o Docker.
+
+## Fase 4: stacks de software (10/12/2026)
+
+O orientador mudou o alvo do desafio de stacks: em vez do IQ-TREE (projeto do Encontro Zero), as stacks são comparadas nos códigos dos desafios OpenMP, MPI e híbrido. Pasta `desafio-stack/`.
+
+| Decisão | Motivo |
+| --- | --- |
+| Stack A: GCC 15.2 + Open MPI 5.0.10 + libgomp (Ubuntu 26.04) | A stack das fases 1 a 3 |
+| Stack B: Intel oneAPI 2026.2.1 (icx) + Intel MPI 2021.19 + libiomp5, pelo apt da Intel | Exemplo do slide do desafio; o i7-11390H é Intel |
+| As "bibliotecas" comparadas são a implementação MPI e o runtime OpenMP | Os contadores de letras não usam BLAS/LAPACK nem FFT |
+| Flags: O2, O3, nativo (`-O3 -march=native`), fast (`-O3 -march=native -ffast-math`) | Itens do slide: -O2 × -O3 × arquitetura nativa × matemática rápida |
+| Versões: serial, OpenMP 1×8, MPI `arquivo` 4×1, híbrido 2×4 | As melhores de cada fase |
+| Só Docker (`Dockerfile.gcc` e `Dockerfile.oneapi` são os definition files) | Reprodutível, sem instalar oneAPI no PC institucional, e longe da penalidade inexplicada do nativo com ≥2 processos |
+| Código lido direto de `../desafio-*` (sem cópias) | Uma fonte só |
+| `confere_stacks.sh`: compara a saída inteira de cada stack × flags × versão com a serial gcc -O2, na entrada média | Item "diferença numérica" do slide |
+| Speedup contra uma referência fixa (serial gcc -O2) em `matriz.py` | Stacks e flags comparáveis entre si |
+
+| Incidente | Causa | Solução |
+| --- | --- | --- |
+| Nada rodava (referência falhou, CHECA vazio) | `comandos.sh` com o nome antigo da pasta (`desafio-stacks`) no `-w` do Docker | `sed` para `desafio-stack` |
+| Intel MPI travava com 4 processos na entrada média | O `docker run -i` repassava o stdin redirecionado (`< media.txt`); o `mpirun` do Intel MPI o encaminha ao rank 0, que nunca o lê (as versões MPI abrem o arquivo pelo nome). Testes com 60 s de limite descartaram usuário, ptrace, IPC e CMA | Sem `-i` nas versões MPI e híbrida, nas duas stacks (`SEM_STDIN` em `comandos.sh`) |
+
+### Achado: o icx erra o histograma com AVX-512
+
+`confere_stacks.sh`: 28 de 32 combinações idênticas à referência. As 4 diferentes são oneAPI nativo e fast, nas versões OpenMP e híbrida: `make_hist()` devolve o total certo (57.170.256 letras na entrada média), mas o histograma soma 52.642.912 (7,9% a menos). O teste interno do próprio programa acusou o erro.
+
+Diagnóstico (`omp-letters-reduction.c` recompilado com variações):
+
+| Flags do icx | T=1 | T=8 |
+| --- | --- | --- |
+| `-O3 -march=native` | errado | errado |
+| `-O2 -march=native` | errado | errado |
+| `-O3 -march=native -mprefer-vector-width=256` | errado | errado |
+| `-O3 -march=native -fno-vectorize` | certo | certo |
+| `-O3 -march=core-avx2` | certo | certo |
+
+- **Não é condição de corrida:** erra com 1 thread, e o total errado é igual em todas as repetições. A soma dos histogramas das threads é feita pelo runtime OpenMP (`reduction` de vetor), que a protege; o gcc e o clang acertam com as mesmas flags.
+- **É a vetorização do icx com AVX-512, sem detecção de conflito:** no assembly, o incremento do histograma privado da `reduction` vira *gather* + 1 + *scatter* de 4 posições sem `vpconflictd`. Letras iguais no mesmo grupo de 4 se sobrescrevem. A serial usa `vpconflictd` e acerta.
+- A perda cresce com a frequência da letra (e −15%, t −11%, a −10%; q, z e j abaixo de 0,2%).
+- Erram as versões com `reduction` de vetor (reduction, sched, híbrido); acertam local, critical, matriz-pad, a serial e o MPI puro. Caso mínimo: `desafio-stack/revisao/mini-icx-bug.c`.
+- **Correção:** a primeira versão deste diagnóstico dizia o contrário, "colisão no `vpconflictd`". O assembly mostrou que a instrução não é usada nesse laço (verificado com o icx 2026.2.0 em outra máquina com AVX-512, com o mesmo total errado).
+
+Consequência: essas combinações ficam na matriz de tempos (também são mais lentas), marcadas como inválidas, e não podem ser a configuração recomendada.
+
+### Medições da fase 4
+
+| Arquivo | O que aconteceu |
+| --- | --- |
+| `resultados-v1.csv` (13:09–13:41) | Descartada inteira. O PC tinha sido reiniciado: governador `powersave` e `no_turbo=0`. Serial gcc -O2 1,47 s (IQR 24%) contra 1,054 s; navegador aberto. 23 das 32 células acima de 5% |
+| `resultados-v2.csv` (13:44–14:07) | Oficial, com governador e turbo corrigidos. `mede_stacks.sh` agora recusa medir fora do protocolo. Serial: IQR ≤ 1,6% em todas as células; 15 de 24 células paralelas acima de 5% (navegador e Slack ainda abertos) |
+| `escala.csv` (14:14–14:21) | Escalabilidade com -O3: OpenMP 1/2/4 threads, MPI 1/2 processos. `OMP_PLACES=cores` até 4 threads. IQR < 1% até 4 |
+
+Resultado: menor tempo com oneAPI -O3, OpenMP 8 threads, 0,194 s (S 5,43), empatado com o gcc -O3 (0,210 s, 8%) pelo critério de 10%. Até 4 núcleos as stacks escalam praticamente igual. O icx com `-march=native` fica até 50% mais lento na serial, além de errar no OpenMP e no híbrido. A leitura do arquivo entra no tempo do MPI e do híbrido, mas não no da serial e do OpenMP: comparar stacks dentro da mesma versão, não versões entre si.
+
+### Revisão da fase 4 (10 a 17/12/2026)
+
+| O que mudou | Por quê |
+| --- | --- |
+| Stack C, LLVM (clang 21.1.8 + MPICH 4.3.2 + libomp), `Dockerfile.llvm` | Terceira stack, com compilador, MPI e runtime diferentes. O `Makefile` chama o clang direto porque o `mpicc` do MPICH no Ubuntu acrescenta `-flto=auto` |
+| Arquivos da medição oficial renomeados para `-v2` | Dar lugar a uma medição das três stacks juntas (10/12, 15:04), interrompida às 15:23 no MPI -O3. Ficou como `resultados-v3-parcial.csv`, sem uso nas conclusões |
+| `comum/mede.sh` recusa código de saída ≠ 0 e, com `REF=arquivo`, saída diferente da referência | O tempo do icx nativo entrou na matriz mesmo com o histograma errado |
+| Variantes `omp-local` e `hibrido-local` (`-DHIST_LOCAL`) | Contornam o erro do icx nativo; a versão padrão não mudou |
+| `hibrido-letters.c` recusa entrada maior que `INT_MAX` bytes | `hist` e `nlet` são `int`; as versões MPI já recusavam |
+| `valida_repetido.sh` | Repete cada configuração, para achar erros raros. Rodado em 17/12 (14:28–15:16) |
+
+`confere_stacks.sh` em 17/12, com as três stacks: 44 de 48 combinações idênticas. As 4 diferentes são as mesmas de 10/12.
+
+`valida_repetido.sh`, 10 repetições de 156 configurações: 136 acertaram todas e 20 erraram todas (OpenMP e híbrido do icx nativo e fast). Nenhum erro intermitente, portanto nenhum sinal de corrida. O `valida.csv` também guarda 726 linhas de uma execução anterior, interrompida. A validação das variantes `local` com icx nativo parou no OpenMP com 12 threads: até ali, tudo certo; o `hibrido-local` não chegou a rodar.

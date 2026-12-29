@@ -1,0 +1,13 @@
+for o in O2 O3 nativo fast; do make --no-print-directory STACK=oneapi OPT=$o || exit 1; done
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O2 -qopenmp ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-O2/hibrido
+icx -std=c99 -Wall -Wextra -Wpedantic -O2 -qopenmp ../desafio-openmp/omp-letters-local.c -o bin/oneapi-O2/omp-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O2 -qopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-O2/hibrido-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O3 -qopenmp ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-O3/hibrido
+icx -std=c99 -Wall -Wextra -Wpedantic -O3 -qopenmp ../desafio-openmp/omp-letters-local.c -o bin/oneapi-O3/omp-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O3 -qopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-O3/hibrido-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -qopenmp ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-nativo/hibrido
+icx -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -qopenmp ../desafio-openmp/omp-letters-local.c -o bin/oneapi-nativo/omp-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -qopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-nativo/hibrido-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -qopenmp ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-fast/hibrido
+icx -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -qopenmp ../desafio-openmp/omp-letters-local.c -o bin/oneapi-fast/omp-local
+mpiicx -std=c99 -Wall -Wextra -Wpedantic -O3 -march=native -ffast-math -qopenmp -DHIST_LOCAL ../desafio-hibrido/hibrido-letters.c -o bin/oneapi-fast/hibrido-local
