@@ -1,0 +1,14 @@
+# Stack A: GCC + Open MPI + libgomp, do Ubuntu 26.04 (a mesma do desafio MPI e do híbrido).
+#   docker build --network=host -t stack-gcc -f Dockerfile.gcc .
+FROM ubuntu:26.04
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        gcc make libc6-dev libgomp1 openmpi-bin libopenmpi-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV LC_ALL=C \
+    HWLOC_COMPONENTS=-gl \
+    OMPI_ALLOW_RUN_AS_ROOT=1 \
+    OMPI_ALLOW_RUN_AS_ROOT_CONFIRM=1
+WORKDIR /work

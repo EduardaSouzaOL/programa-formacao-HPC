@@ -1,0 +1,15 @@
+# Stack C: LLVM (clang + libomp) + MPICH, do Ubuntu 26.04.
+#   docker build --network=host -t stack-llvm -f Dockerfile.llvm .
+# O Makefile chama o clang direto (o mpicc do MPICH no Ubuntu acrescenta -flto=auto);
+# MPICH_CC só vale para quem usar o mpicc à mão.
+FROM ubuntu:26.04
+
+RUN apt-get update && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        clang libomp-dev make libc6-dev mpich libmpich-dev && \
+    rm -rf /var/lib/apt/lists/*
+
+ENV LC_ALL=C \
+    MPICH_CC=clang \
+    HWLOC_COMPONENTS=-gl
+WORKDIR /work
