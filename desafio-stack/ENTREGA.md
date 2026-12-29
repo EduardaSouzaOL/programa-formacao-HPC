@@ -75,7 +75,7 @@ Todas com `-std=c99 -Wall -Wextra -Wpedantic`, sem avisos nas duas stacks.
 ## 3. Matriz de desempenho
 
 `resultados-v2.csv`, 10/12, 13:44–14:07; 1 aquecimento + 30 repetições; governador `performance`,
-turbo desligado; as duas stacks alternadas em cada célula. Mediana em segundos (IQR/mediana) e
+turbo desligado; em cada célula, as 30 repetições do gcc e, em seguida, as 30 do oneAPI (em blocos, não intercaladas). Mediana em segundos (IQR/mediana) e
 speedup contra a serial gcc -O2 (1,054 s). **✗ = resultado errado** (seção 4).
 
 | Versão | Flags | gcc | oneapi |
